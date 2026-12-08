@@ -31,9 +31,9 @@ Official PyTorch implementation of **FreqDA-MoE**, a unified frequency-decoupled
 FreqDA-MoE addresses two coupled challenges in remote sensing imagery—**within-dataset low-frequency spectral appearance shifts** and **extreme cross-class object scale variations**—from a unified spectral perspective:
 
 - **Amplitude-Phase Decoupling (APD):** Interpolates the low-frequency Fourier amplitude of an unlabeled image toward references drawn from a labeled-image FIFO amplitude bank while preserving the original phase spectrum, synthesizing phase-anchored appearance interventions.
-- **Phase-Anchored Pseudo-Labeling (PAP):** Audits teacher prediction stability across independent APD probes and weights unlabeled supervision by confidence and cross-probe agreement ($w_i = \mathbb{1}[c_i \ge \tau]\,c_i\,\rho_i$), filtering out overconfident yet appearance-fragile pseudo-labels.
-- **Scale-Band Mixture of Experts (SB-MoE) & Band-Conditioned Decoder:** Decomposes SAM features into complementary equal-area radial 2D DCT bands ($N=3$), routes them densely to receptive-field-matched experts ($7\times7$, $5\times5$, $3\times3$), and injects band-conditioned context into class tokens through a two-way transformer decoder.
-- **Lightweight & Pure PyTorch:** Only **4.44M trainable parameters** (out of 94.11M total; 206.95 GFLOPs at $512\times512$), implemented in pure PyTorch with minimal dependencies (no `mmcv` or `mmsegmentation` required).
+- **Phase-Anchored Pseudo-Labeling (PAP):** Audits teacher prediction stability across independent APD probes and weights unlabeled supervision by confidence and cross-probe agreement (<i>w<sub>i</sub></i> = <b>1</b>[<i>c<sub>i</sub></i> ≥ τ] · <i>c<sub>i</sub></i> · ρ<sub><i>i</i></sub>), filtering out overconfident yet appearance-fragile pseudo-labels.
+- **Scale-Band Mixture of Experts (SB-MoE) & Band-Conditioned Decoder:** Decomposes SAM features into complementary equal-area radial 2D DCT bands (<i>N</i> = 3), routes them densely to receptive-field-matched experts (7×7, 5×5, 3×3), and injects band-conditioned context into class tokens through a two-way transformer decoder.
+- **Lightweight & Pure PyTorch:** Only **4.44M trainable parameters** (out of 94.11M total; 206.95 GFLOPs at 512×512), implemented in pure PyTorch with minimal dependencies (no `mmcv` or `mmsegmentation` required).
 
 <details>
 <summary><b>Click to view Motivation & Module Schematics (APD, PAP, SB-MoE)</b></summary>
@@ -103,11 +103,11 @@ We evaluate FreqDA-MoE on five remote-sensing semantic segmentation benchmarks. 
 
 | Dataset | Native Size | Classes | Train Pool | Val | Labeled Protocols (Labeled / Unlabeled) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **WHDLD** | $256\times256$ | 6 | 3,952 | 988 | `5%` (198 / 3,754), `10%` (395 / 3,557) |
-| **LoveDA** | $1024\times1024$ | 7 | 3,353 | 838 | `5%` (168 / 3,185), `10%` (335 / 3,018) |
-| **ISPRS Potsdam** | $512\times512$ | 6 | 4,924 | 548 | `5%` (246 / 4,678), `10%` (492 / 4,432) |
-| **MER (Mars-Seg)** | $1024\times1024$ | 9 | 851 | 213 | `1_8` (106 / 745), `1_4` (212 / 639) |
-| **GID-15** | $512\times512$ | 15 | 2,736 | 684 | `1_8` (342 / 2,394), `1_4` (684 / 2,052) |
+| **WHDLD** | 256×256 | 6 | 3,952 | 988 | `5%` (198 / 3,754), `10%` (395 / 3,557) |
+| **LoveDA** | 1024×1024 | 7 | 3,353 | 838 | `5%` (168 / 3,185), `10%` (335 / 3,018) |
+| **ISPRS Potsdam** | 512×512 | 6 | 4,924 | 548 | `5%` (246 / 4,678), `10%` (492 / 4,432) |
+| **MER (Mars-Seg)** | 1024×1024 | 9 | 851 | 213 | `1_8` (106 / 745), `1_4` (212 / 639) |
+| **GID-15** | 512×512 | 15 | 2,736 | 684 | `1_8` (342 / 2,394), `1_4` (684 / 2,052) |
 
 After downloading from [Google Drive](https://drive.google.com/drive/folders/1x5yP5zVPOSxQc2e_b1LwWE0y_-lxENxl?usp=sharing), organize the `data/` directory as follows:
 
@@ -190,15 +190,15 @@ python train.py --dataset GID-15 --ratio 1_4 --data-root data --device 0
 | :--- | :---: | :--- |
 | `--crop` | `512` | Training crop and evaluation resize resolution |
 | `--batch-size` | `4` | Mini-batch size per dataloader |
-| `--total-iters` | `80000` | Total training iterations ($T$) |
+| `--total-iters` | `80000` | Total training iterations (<i>T</i>) |
 | `--eval-every` | `1000` | Validation interval in iterations |
 | `--lr` / `--wd` | `1e-3` / `1e-4` | AdamW initial learning rate and weight decay |
 | `--ema-alpha` | `0.999` | Maximum EMA teacher decay |
-| `--conf-thresh` | `0.95` | PAP confidence threshold ($\tau$) |
-| `--num-probe` | `2` | Number of independent teacher APD probes ($M$) |
-| `--apd-radius` / `--apd-beta` | `0.1` / `0.5` | Low-frequency APD radius ratio ($\delta$) and mixing bound ($\beta$) |
-| `--bank-size` | `128` | Labeled-amplitude FIFO memory bank size ($|\mathcal{B}_A|$) |
-| `--lambda-fix` / `--lambda-apd` / `--lambda-bal` | `1.0` / `1.0` / `0.01` | Loss weights ($\lambda_{\mathrm{fix}}$, $\lambda_{\mathrm{apd}}$, $\lambda_{\mathrm{bal}}$) |
+| `--conf-thresh` | `0.95` | PAP confidence threshold (τ) |
+| `--num-probe` | `2` | Number of independent teacher APD probes (<i>M</i>) |
+| `--apd-radius` / `--apd-beta` | `0.1` / `0.5` | Low-frequency APD radius ratio (δ) and mixing bound (β) |
+| `--bank-size` | `128` | Labeled-amplitude FIFO memory bank size (|<i>B<sub>A</sub></i>|) |
+| `--lambda-fix` / `--lambda-apd` / `--lambda-bal` | `1.0` / `1.0` / `0.01` | Loss weights (λ<sub>fix</sub>, λ<sub>apd</sub>, λ<sub>bal</sub>) |
 | `--sequential-backward` | `False` | Optional flag to release each view graph sequentially to save GPU memory |
 
 </details>
@@ -252,7 +252,7 @@ python predict.py \
 
 ## Main Results
 
-Quantitative performance of **FreqDA-MoE** across all five benchmarks and ten labeled-ratio protocols (all metrics in %, evaluated with EMA teacher at $512\times512$):
+Quantitative performance of **FreqDA-MoE** across all five benchmarks and ten labeled-ratio protocols (all metrics in %, evaluated with EMA teacher at 512×512):
 
 | Dataset | Protocol | mIoU (%) | mF1 (%) | Kappa (%) | Trainable Params | Inference FLOPs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
