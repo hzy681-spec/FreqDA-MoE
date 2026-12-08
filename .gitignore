@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Data, checkpoints, and experiment outputs
+data/
+exp/
+checkpoints/
+outputs/
+*.pth
+*.pt
+*.ckpt
+*.log
+
+# Keep placeholder instructions
+!backbone/readme.md
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

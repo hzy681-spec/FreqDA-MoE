@@ -1,0 +1,7 @@
+# Core runtime dependencies for FreqDA-MoE (Python >= 3.9, pure PyTorch).
+# Install PyTorch / torchvision matching your CUDA version if using a GPU:
+#   https://pytorch.org/get-started/locally/
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.21.0,<2.0.0
+Pillow>=9.0.0
