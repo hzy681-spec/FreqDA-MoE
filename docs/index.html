@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreqDA-MoE: Frequency-Decoupled Adaptation With Scale-Band Experts</title>
+    <meta name="description" content="Official project page for FreqDA-MoE: Frequency-Decoupled Adaptation With Scale-Band Experts for Semi-Supervised Remote Sensing Segmentation (IEEE TMM).">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- Reading Progress Bar -->
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<!-- Right Floating Section Navigation -->
+<nav class="floating-nav" aria-label="Section Navigation">
+    <a href="#home" data-label="Home" class="active"><i class="fas fa-home"></i></a>
+    <a href="#overview" data-label="Overview Chart"><i class="fas fa-chart-pie"></i></a>
+    <a href="#abstract" data-label="Abstract &amp; Motivation"><i class="fas fa-lightbulb"></i></a>
+    <a href="#methodology" data-label="Methodology"><i class="fas fa-diagram-project"></i></a>
+    <a href="#results" data-label="Benchmark Results"><i class="fas fa-table"></i></a>
+    <a href="#analysis" data-label="Ablation &amp; Diagnostics"><i class="fas fa-microscope"></i></a>
+    <a href="#visualizations" data-label="Visualizations"><i class="fas fa-images"></i></a>
+    <a href="#citation" data-label="Citation"><i class="fas fa-quote-right"></i></a>
+</nav>
+
+<!-- ===================== HERO SECTION ===================== -->
+<header class="section-band hero-band" id="home">
+    <div class="container hero-inner">
+        <div class="venue-pill">
+            <i class="fas fa-satellite"></i>
+            IEEE Transactions on Multimedia (TMM)
+        </div>
+
+        <h1 class="paper-title">
+            <span class="brand-gradient">FreqDA-MoE</span>: Frequency-Decoupled Adaptation With Scale-Band Experts for Semi-Supervised Remote Sensing Segmentation
+        </h1>
+
+        <div class="author-block">
+            <span class="author-name">Zhangyu He<sup>1</sup></span>
+            <span class="author-name">Rui Sun<sup>2</sup></span>
+            <span class="author-name">Yujia Chen<sup>1</sup></span>
+            <span class="author-name">Bingzhou Wang<sup>1</sup></span>
+            <span class="author-name">Aibing Li<sup>1</sup></span>
+            <span class="author-name">Tianzhu Zhang<sup>1*</sup></span>
+        </div>
+
+        <div class="affiliations">
+            <span><sup>1</sup>University of Science and Technology of China (USTC)</span>
+            <span><sup>2</sup>Tsinghua University</span>
+        </div>
+        <div class="corresp-note"><sup>*</sup>Corresponding Author: <code>tzzhang@ustc.edu.cn</code></div>
+
+        <div class="link-buttons">
+            <a href="https://github.com/hzy681-spec/FreqDA-MoE" target="_blank" rel="noopener" class="btn btn-primary">
+                <i class="fab fa-github"></i> Code (GitHub)
+            </a>
+            <a href="https://drive.google.com/drive/folders/1x5yP5zVPOSxQc2e_b1LwWE0y_-lxENxl?usp=sharing" target="_blank" rel="noopener" class="btn">
+                <i class="fas fa-database"></i> Datasets (5 Benchmarks)
+            </a>
+            <a href="https://drive.google.com/drive/folders/1PdVz5vMGoRJpOK1hSvKWizkg1ufOwwm1?usp=sharing" target="_blank" rel="noopener" class="btn">
+                <i class="fas fa-layer-group"></i> Trained Checkpoints
+            </a>
+            <a href="https://drive.google.com/drive/folders/1vHiZOADeLiPbA9_HvpD5C2bL-_TJrcJ5?usp=sharing" target="_blank" rel="noopener" class="btn">
+                <i class="fas fa-cube"></i> SAM ViT-B Weights
+            </a>
+        </div>
+
+        <!-- Highlights KPI Strip -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value">10 / 10 #1</div>
+                <div class="kpi-label">State-of-the-Art Everywhere</div>
+                <div class="kpi-sub">Ranks 1st in mIoU, mF1 &amp; Kappa on all 5 benchmarks</div>
+            </div>
+            <div class="kpi-card teal">
+                <div class="kpi-value">+1.41 mIoU</div>
+                <div class="kpi-label">Mean Margin Over Co2S</div>
+                <div class="kpi-sub">Up to +2.33 on Potsdam &amp; +2.29 on GID-15</div>
+            </div>
+            <div class="kpi-card coral">
+                <div class="kpi-value">4.44M</div>
+                <div class="kpi-label">Trainable Parameters</div>
+                <div class="kpi-sub">Only 14.5% of Co2S &amp; 7.5% of U-MCL / UniMatch</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">−15.9% FLOPs</div>
+                <div class="kpi-label">206.95G vs. 246.07G</div>
+                <div class="kpi-sub">Lower compute than Co2S at 512×512 (RTX 3090)</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ===================== INTERACTIVE OVERVIEW CHART ===================== -->
+<section class="section-band" id="overview">
+    <div class="container">
+        <div class="chart-card">
+            <div class="chart-toolbar">
+                <div class="chart-title-group">
+                    <h3>Overall Performance &amp; Parameter Efficiency</h3>
+                    <p>Hover points for exact scores; click legend items to toggle methods.</p>
+                </div>
+                <div class="pill-switch" role="tablist">
+                    <button class="active" data-chart-mode="radar">
+                        <i class="fas fa-compass"></i> 10-Protocol Radar
+                    </button>
+                    <button data-chart-mode="efficiency">
+                        <i class="fas fa-bolt"></i> Accuracy vs. Params
+                    </button>
+                </div>
+            </div>
+            <div class="chart-stage">
+                <div id="overview-chart-stage" style="width:100%;display:flex;justify-content:center;"></div>
+                <div id="chart-tooltip" class="chart-tooltip"></div>
+            </div>
+            <div id="overview-chart-legend" class="chart-legend"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== ABSTRACT & MOTIVATION ===================== -->
+<section class="section-band alt" id="abstract">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker">Summary &amp; Motivation</span>
+            <h2>Abstract</h2>
+        </div>
+
+        <div class="abstract-box">
+            Semi-supervised remote-sensing semantic segmentation is essential for large-scale land-cover mapping, where dense pixel-level annotations are expensive and aerial scenes exhibit substantial spectral-style and object-scale variation. Existing approaches primarily extend confidence-thresholded weak-to-strong consistency or add task-specific regularization. However, pronounced within-dataset variation in low-frequency appearance can render confidence-only pseudo-labels unreliable, while extreme scale disparities from broad homogeneous regions to thin or small structures demand more adaptive decoding than fixed feature fusion provides. To address both challenges within a unified spectral perspective, we propose <strong>FreqDA-MoE</strong>, a frequency-decoupled Segment Anything Model (SAM)-based teacher–student framework that couples spectral reliability assessment with content-adaptive frequency-band decoding. Specifically, <strong>Amplitude-Phase Decoupling (APD)</strong> interpolates the low-frequency Fourier amplitude of an unlabeled image toward a sample from a labeled-image amplitude bank while preserving the source phase, thereby synthesizing controlled appearance interventions. <strong>Phase-Anchored Pseudo-labeling (PAP)</strong> combines thresholded teacher confidence with prediction agreement across independent APD probes to weight unlabeled supervision according to empirical appearance stability. To adapt frequency evidence to local geometry and global semantics, a <strong>Scale-Band Mixture of Experts (SB-MoE)</strong> decomposes SAM features into complementary discrete cosine transform (DCT) bands, fuses band-specific expert responses via per-pixel routing, and equips each class token with band-conditioned context through a two-way transformer decoder. Extensive experiments across five diverse remote-sensing benchmarks—<strong>WHDLD, LoveDA, ISPRS Potsdam, MER, and GID-15</strong>—demonstrate that FreqDA-MoE consistently achieves state-of-the-art accuracy across all ten labeled-ratio protocols while training only <strong>4.44M</strong> parameters, outperforming the strongest baseline by an average of <strong>1.25 mIoU</strong> points (<strong>1.41 points</strong> over Co2S).
+        </div>
+
+        <div class="contrib-grid">
+            <div class="contrib-card">
+                <div class="contrib-icon"><i class="fas fa-wave-square"></i></div>
+                <h3>1. Dual Role of Frequency</h3>
+                <p>Quantifies why low-frequency Fourier-amplitude dispersion exposes pseudo-label fragility missed by confidence alone (8.36× variance vs. Cityscapes), while explicit radial DCT bands organize extreme intra-tile scale disparity (72.0× median span).</p>
+            </div>
+            <div class="contrib-card teal">
+                <div class="contrib-icon"><i class="fas fa-network-wired"></i></div>
+                <h3>2. Unified FreqDA-MoE Design</h3>
+                <p>Couples spectral stability auditing (APD + PAP) with content-adaptive DCT expert routing and band-conditioned decoding (SB-MoE) on top of a single frozen, rank-4 LoRA-adapted SAM ViT-B encoder.</p>
+            </div>
+            <div class="contrib-card coral">
+                <div class="contrib-icon"><i class="fas fa-trophy"></i></div>
+                <h3>3. Consistent SOTA &amp; Rigor</h3>
+                <p>Achieves #1 mIoU, mF1, and Kappa across all 10 protocols on 5 benchmarks with only 4.44M trainable parameters, backed by Mode A/B controlled interventions decoupling routing vs. band-token roles.</p>
+            </div>
+        </div>
+
+        <div class="figure-card">
+            <div class="zoom-trigger">
+                <img src="static/images/figure1.png" alt="Motivations for FreqDA-MoE" data-caption="Fig. 1. Motivations for FreqDA-MoE: (a) 8.36× higher low-frequency Fourier-amplitude variance on WHDLD than Cityscapes; (b) 72.0× median and 699.1× sample within-tile cross-class scale disparity." style="max-width:820px;">
+                <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+            </div>
+            <p class="fig-caption">
+                <strong>Fig. 1 — Physical &amp; Empirical Motivations for FreqDA-MoE.</strong>
+                <strong>(a)</strong> Under identical preprocessing and equal sample counts, WHDLD exhibits <strong>8.36× higher</strong> mean low-frequency amplitude variance (0.522 vs. 0.062) and <strong>2.89× higher</strong> standard deviation (0.720 vs. 0.249) than Cityscapes across normalized radial frequencies [0.02, 0.15].
+                <strong>(b)</strong> Across 155 sampled multi-class WHDLD tiles, the largest-to-smallest class area ratio reaches a median of <strong>72.0×</strong> (75th percentile 265.4×; displayed tile spans 699.1×), motivating explicit scale-band decoding.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== METHODOLOGY ===================== -->
+<section class="section-band" id="methodology">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker">Architecture &amp; Modules</span>
+            <h2>Methodology</h2>
+            <p class="section-subtitle">
+                A unified frequency-domain teacher–student pipeline built on one frozen SAM ViT-B backbone with rank-4 LoRA adapters. At inference, APD, PAP, and the amplitude bank are discarded, leaving only the single EMA teacher.
+            </p>
+        </div>
+
+        <!-- Main Framework Figure -->
+        <div class="figure-card">
+            <div class="zoom-trigger">
+                <img src="static/images/framework_sub.png" alt="Overview of FreqDA-MoE Framework" data-caption="Fig. 2. Overview of FreqDA-MoE: Teacher–student spectral supervision with APD/PAP (top) and SB-MoE band-conditioned two-way transformer decoder (bottom).">
+                <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+            </div>
+            <p class="fig-caption">
+                <strong>Fig. 2 — Overview of FreqDA-MoE.</strong>
+                <em>Top:</em> Teacher–student framework where labeled-amplitude FIFO bank <i>B<sub>A</sub></i> (capacity 128) feeds <i>M</i> = 2 independent teacher APD probes and a separate student APD view alongside the strong augmented view, weighted by PAP weight <i>w<sub>i</sub></i> = <b>1</b>[<i>c<sub>i</sub></i> ≥ τ] · <i>c<sub>i</sub></i> · ρ<sub><i>i</i></sub>.
+                <em>Bottom:</em> Band-conditioned decoder refining SB-MoE features <b>f</b><sup>moe</sup> with auxiliary (<b>T</b><sup>a</sup>), class (<b>T</b><sup>c</sup>), and scene-conditioned band (<b>T</b><sup>b</sup>) tokens via a depth-2 two-way transformer, class-level band attention, and dynamic mask prediction.
+            </p>
+        </div>
+
+        <!-- Interactive 3-Module Deep Dive -->
+        <div data-tab-group style="margin-top: 28px;">
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="mod-apd"><i class="fas fa-sliders"></i> Module 1: APD</button>
+                <button class="tab-btn" data-tab="mod-pap"><i class="fas fa-shield-halved"></i> Module 2: PAP</button>
+                <button class="tab-btn" data-tab="mod-sbmoe"><i class="fas fa-cubes"></i> Module 3: SB-MoE Decoder</button>
+            </div>
+
+            <!-- APD -->
+            <div id="mod-apd" class="tab-panel active">
+                <div class="module-panel">
+                    <div class="zoom-trigger" style="cursor:zoom-in;position:relative;">
+                        <img src="static/images/APD.png" alt="Amplitude-Phase Decoupling (APD)" data-caption="Amplitude-Phase Decoupling (APD): interpolates low-frequency Fourier amplitude toward a labeled-bank reference while keeping source phase intact." style="width:100%;border-radius:10px;">
+                    </div>
+                    <div class="module-copy">
+                        <h3>Amplitude-Phase Decoupling (APD)</h3>
+                        <p>
+                            Operates channel-wise on normalized unlabeled views via centered 2D FFT. Using a smooth radial sigmoid low-pass mask <b>M</b><sup>low</sup> (radius ratio δ = 0.10), APD blends only low-frequency amplitude toward a reference spectrum drawn from the labeled FIFO amplitude bank <i>B<sub>A</sub></i> while keeping source phase <b>P</b>(<b>x</b><sub>u</sub><sup>w</sup>) untouched.
+                        </p>
+                        <div class="formula-pill">
+                            Ā<sub>u</sub> = A(x<sub>u</sub><sup>w</sup>) + μ · M<sup>low</sup> ⊙ [A<sup>ref</sup> − A(x<sub>u</sub><sup>w</sup>)], &nbsp; μ ~ U(0, β)<br>
+                            x<sub>u</sub><sup>apd</sup> = Re{ F<sup>−1</sup>( Ā<sub>u</sub> ⊙ exp(j · P(x<sub>u</sub><sup>w</sup>)) ) }
+                        </div>
+                        <ul class="module-bullets">
+                            <li><strong>Zero layout leakage:</strong> Source phase strictly anchors scene geometry and boundaries.</li>
+                            <li><strong>Smooth sigmoid tapering:</strong> Suppresses ringing artifacts of hard frequency cutoffs.</li>
+                            <li><strong>Decoupled sampling:</strong> Teacher probes and student APD views sample bank indices independently.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAP -->
+            <div id="mod-pap" class="tab-panel">
+                <div class="module-panel">
+                    <div class="zoom-trigger" style="cursor:zoom-in;position:relative;">
+                        <img src="static/images/PAP.png" alt="Phase-Anchored Pseudo-Labeling (PAP)" data-caption="Phase-Anchored Pseudo-Labeling (PAP): weights pseudo-labels by thresholded confidence multiplied by pixel-wise agreement across M APD probes." style="width:100%;border-radius:10px;">
+                    </div>
+                    <div class="module-copy">
+                        <h3>Phase-Anchored Pseudo-Labeling (PAP)</h3>
+                        <p>
+                            Confidence alone can stay misleadingly high on spectrally fragile pixels. PAP evaluates the EMA teacher on <i>M</i> = 2 independent APD probes and measures pixel-wise hard-label invariance ρ<sub><i>i</i></sub> before weighting both student consistency losses.
+                        </p>
+                        <div class="formula-pill">
+                            ρ<sub>i</sub> = (1 / M) Σ<sub>m=1..M</sub> 1[ ŷ<sub>i</sub><sup>(m)</sup> = ŷ<sub>i</sub> ]<br>
+                            w<sub>i</sub> = 1[ c<sub>i</sub> ≥ τ ] · c<sub>i</sub> · ρ<sub>i</sub> &nbsp; (default τ = 0.95, M = 2)
+                        </div>
+                        <ul class="module-bullets">
+                            <li><strong>Filters overconfident drift:</strong> Suppresses confident pixels whose predictions flip under low-frequency appearance shifts.</li>
+                            <li><strong>Monotonic precision lift:</strong> Improves pseudo-label accuracy across all five datasets and every threshold (up to +1.72 pp on WHDLD).</li>
+                            <li><strong>Shared clean supervision:</strong> Weights both FixMatch strong-view consistency <i>L</i><sub>fix</sub> and student APD consistency <i>L</i><sub>apd</sub>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SB-MoE -->
+            <div id="mod-sbmoe" class="tab-panel">
+                <div class="module-panel">
+                    <div class="zoom-trigger" style="cursor:zoom-in;position:relative;">
+                        <img src="static/images/SB-MoE.png" alt="Scale-Band Mixture of Experts (SB-MoE)" data-caption="Scale-Band Mixture of Experts (SB-MoE): radial 2D DCT decomposition into N=3 bands with receptive-field-matched experts (7×7, 5×5, 3×3) and dense per-pixel routing." style="width:100%;border-radius:10px;">
+                    </div>
+                    <div class="module-copy">
+                        <h3>Scale-Band MoE &amp; Band-Conditioned Decoder</h3>
+                        <p>
+                            Projects SAM ViT-B features to <i>C</i> = 256, partitions the orthonormal 2D DCT plane into <i>N</i> = 3 equal-area radial bands, and processes low/middle/high spatial frequencies with matched depthwise-separable experts (7×7, 5×5, 3×3 kernels) fused via dense per-pixel routing <b>R</b>.
+                        </p>
+                        <div class="formula-pill">
+                            f<sub>n</sub> = D<sup>⊤</sup> ( Ω<sub>n</sub> ⊙ (D f D<sup>⊤</sup>) ) D, &nbsp; n ∈ {1, 2, 3}<br>
+                            f<sup>moe</sup> = f + Σ<sub>n=1..3</sub> R<sub>n</sub> ⊙ E<sub>n</sub>(f<sub>n</sub>), &nbsp; R = softmax(G(f))
+                        </div>
+                        <ul class="module-bullets">
+                            <li><strong>Complementary decoding:</strong> Per-pixel routing resolves fine boundaries &amp; small/medium structures, while band tokens inject global semantics across broad interiors.</li>
+                            <li><strong>KL balance regularization:</strong> <i>L</i><sub>bal</sub> (λ<sub>bal</sub> = 0.01) prevents expert collapse without damping band specialization.</li>
+                            <li><strong>Zero extra inference branches:</strong> Lightweight 4.44M trainable adapter + decoder footprint.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== QUANTITATIVE RESULTS ===================== -->
+<section class="section-band alt" id="results">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker">Quantitative Benchmarks</span>
+            <h2>Comparison With State-of-the-Art Methods</h2>
+            <p class="section-subtitle">
+                Evaluated across five remote-sensing benchmarks and ten labeled-ratio protocols under identical shared splits (mIoU, mF1, and 100×Cohen's Kappa in %). <strong>Bold</strong>: Best, <u>Underline</u>: Second-Best.
+            </p>
+        </div>
+
+        <div data-tab-group>
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="res-whdld">WHDLD</button>
+                <button class="tab-btn" data-tab="res-loveda">LoveDA</button>
+                <button class="tab-btn" data-tab="res-potsdam">ISPRS Potsdam</button>
+                <button class="tab-btn" data-tab="res-mer">MER (Mars-Seg)</button>
+                <button class="tab-btn" data-tab="res-gid">GID-15</button>
+                <button class="tab-btn" data-tab="res-eff"><i class="fas fa-gauge-high"></i> Efficiency</button>
+            </div>
+
+            <!-- Table I: WHDLD -->
+            <div id="res-whdld" class="tab-panel active">
+                <div class="table-meta">
+                    <span class="tab-caption">Table I: Quantitative Comparison on WHDLD (6 classes, 256×256, 3,952 train / 988 val).</span>
+                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.35 / +1.12 mIoU vs. Co2S</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr class="group-row">
+                                <th rowspan="2">Method</th>
+                                <th rowspan="2">Venue</th>
+                                <th colspan="3">5% Labeled (198)</th>
+                                <th colspan="3">10% Labeled (395)</th>
+                            </tr>
+                            <tr>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>54.39</td><td>68.15</td><td>70.68</td><td>56.50</td><td>70.16</td><td>72.14</td></tr>
+                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>56.19</td><td>69.22</td><td>73.21</td><td>58.71</td><td>71.80</td><td>74.90</td></tr>
+                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>57.16</td><td>70.49</td><td>73.55</td><td>60.44</td><td>73.50</td><td>75.86</td></tr>
+                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>54.70</td><td>68.32</td><td>70.84</td><td>56.57</td><td>70.25</td><td>71.95</td></tr>
+                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>57.90</td><td>71.07</td><td>74.16</td><td>59.43</td><td>72.44</td><td>75.49</td></tr>
+                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>58.25</td><td>71.72</td><td>73.48</td><td>59.79</td><td>73.00</td><td>74.97</td></tr>
+                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>58.99</td><td>72.35</td><td>74.36</td><td>60.54</td><td>73.73</td><td>75.61</td></tr>
+                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>58.20</td><td>71.56</td><td>73.99</td><td>60.17</td><td>73.40</td><td>75.45</td></tr>
+                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>61.22</u></td><td><u>74.22</u></td><td><u>76.38</u></td><td><u>62.02</u></td><td><u>74.66</u></td><td><u>76.84</u></td></tr>
+                            <tr class="highlight-row">
+                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
+                                <td>61.57</td><td>74.46</td><td>76.65</td><td>63.14</td><td>75.82</td><td>77.84</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table II: LoveDA -->
+            <div id="res-loveda" class="tab-panel">
+                <div class="table-meta">
+                    <span class="tab-caption">Table II: Quantitative Comparison on LoveDA (7 classes, 1024×1024, 3,353 train / 838 val).</span>
+                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.94 / +1.26 mIoU vs. Co2S</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr class="group-row">
+                                <th rowspan="2">Method</th>
+                                <th rowspan="2">Venue</th>
+                                <th colspan="3">5% Labeled (168)</th>
+                                <th colspan="3">10% Labeled (335)</th>
+                            </tr>
+                            <tr>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>50.38</td><td>66.42</td><td>59.66</td><td>54.03</td><td>69.49</td><td>62.90</td></tr>
+                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>55.07</td><td>70.44</td><td>64.23</td><td>59.41</td><td>74.02</td><td>67.90</td></tr>
+                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>56.56</td><td>71.55</td><td>66.01</td><td>58.03</td><td>72.90</td><td>67.22</td></tr>
+                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>55.06</td><td>70.26</td><td>64.45</td><td>58.17</td><td>73.13</td><td>66.36</td></tr>
+                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>56.30</td><td>71.31</td><td>65.62</td><td>59.52</td><td>73.97</td><td>68.72</td></tr>
+                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>57.57</td><td>72.53</td><td>66.58</td><td>57.99</td><td>72.82</td><td>66.48</td></tr>
+                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>55.71</td><td>70.85</td><td>64.65</td><td>59.42</td><td>73.98</td><td>68.40</td></tr>
+                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>56.47</td><td>71.52</td><td>64.73</td><td>59.29</td><td>73.96</td><td>68.38</td></tr>
+                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>58.65</u></td><td><u>73.11</u></td><td><u>67.65</u></td><td><u>61.16</u></td><td><u>75.39</u></td><td><u>69.87</u></td></tr>
+                            <tr class="highlight-row">
+                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
+                                <td>59.59</td><td>73.91</td><td>68.52</td><td>62.42</td><td>76.44</td><td>70.91</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table III: ISPRS Potsdam -->
+            <div id="res-potsdam" class="tab-panel">
+                <div class="table-meta">
+                    <span class="tab-caption">Table III: Quantitative Comparison on ISPRS Potsdam (6 classes, 512×512, 4,924 train / 548 val).</span>
+                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.38 / +2.33 mIoU vs. Co2S</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr class="group-row">
+                                <th rowspan="2">Method</th>
+                                <th rowspan="2">Venue</th>
+                                <th colspan="3">5% Labeled (246)</th>
+                                <th colspan="3">10% Labeled (492)</th>
+                            </tr>
+                            <tr>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>67.83</td><td>79.08</td><td>79.02</td><td>73.69</td><td>83.94</td><td>83.16</td></tr>
+                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>74.61</td><td>83.82</td><td>85.12</td><td>79.13</td><td>87.58</td><td>87.42</td></tr>
+                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>73.83</td><td>83.21</td><td>84.43</td><td>78.14</td><td>86.90</td><td>86.67</td></tr>
+                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>74.01</td><td>83.35</td><td>84.84</td><td>78.29</td><td>87.01</td><td>87.04</td></tr>
+                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>74.88</td><td>83.80</td><td>85.30</td><td>79.28</td><td>87.63</td><td>87.63</td></tr>
+                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td><u>75.10</u></td><td>84.14</td><td>85.22</td><td><u>79.82</u></td><td><u>88.03</u></td><td><u>87.98</u></td></tr>
+                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>70.81</td><td>80.93</td><td>82.17</td><td>75.91</td><td>85.25</td><td>85.39</td></tr>
+                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>74.69</td><td>83.90</td><td>84.60</td><td>78.84</td><td>87.36</td><td>87.41</td></tr>
+                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td>75.03</td><td><u>84.17</u></td><td><u>85.35</u></td><td>78.36</td><td>87.09</td><td>87.28</td></tr>
+                            <tr class="highlight-row">
+                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
+                                <td>75.41</td><td>84.21</td><td>85.85</td><td>80.69</td><td>88.74</td><td>88.21</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table IV: MER -->
+            <div id="res-mer" class="tab-panel">
+                <div class="table-meta">
+                    <span class="tab-caption">Table IV: Quantitative Comparison on MER / Mars-Seg (9 classes, 1024×1024, 851 train / 213 val).</span>
+                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.82 / +2.10 mIoU vs. Co2S</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr class="group-row">
+                                <th rowspan="2">Method</th>
+                                <th rowspan="2">Venue</th>
+                                <th colspan="3">1/8 Labeled (106)</th>
+                                <th colspan="3">1/4 Labeled (212)</th>
+                            </tr>
+                            <tr>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>49.20</td><td>62.06</td><td>62.62</td><td>50.71</td><td>64.15</td><td>63.19</td></tr>
+                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>54.52</td><td>66.89</td><td>66.88</td><td>57.10</td><td>70.67</td><td>68.80</td></tr>
+                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>50.37</td><td>63.82</td><td>63.50</td><td>55.52</td><td>68.34</td><td>69.34</td></tr>
+                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>53.99</td><td>66.45</td><td>64.87</td><td>56.63</td><td>69.08</td><td>69.45</td></tr>
+                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>56.38</td><td><u>68.69</u></td><td>68.45</td><td>57.87</td><td>70.96</td><td>69.58</td></tr>
+                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>53.25</td><td>65.29</td><td>65.65</td><td>55.19</td><td>68.10</td><td>71.02</td></tr>
+                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>48.22</td><td>60.91</td><td>62.78</td><td>50.01</td><td>64.09</td><td>62.05</td></tr>
+                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>54.87</td><td>67.79</td><td><u>70.74</u></td><td>58.84</td><td>70.90</td><td>72.61</td></tr>
+                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>56.81</u></td><td>68.32</td><td>69.64</td><td><u>59.09</u></td><td><u>71.29</u></td><td><u>72.73</u></td></tr>
+                            <tr class="highlight-row">
+                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
+                                <td>58.63</td><td>70.16</td><td>70.76</td><td>61.19</td><td>73.37</td><td>74.19</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table V: GID-15 -->
+            <div id="res-gid" class="tab-panel">
+                <div class="table-meta">
+                    <span class="tab-caption">Table V: Quantitative Comparison on GID-15 (15 classes, 512×512, 2,736 train / 684 val).</span>
+                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.46 / +2.29 mIoU vs. Co2S</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr class="group-row">
+                                <th rowspan="2">Method</th>
+                                <th rowspan="2">Venue</th>
+                                <th colspan="3">1/8 Labeled (342)</th>
+                                <th colspan="3">1/4 Labeled (684)</th>
+                            </tr>
+                            <tr>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>60.78</td><td>71.99</td><td>82.23</td><td>67.65</td><td>78.42</td><td>85.43</td></tr>
+                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>61.46</td><td>72.08</td><td>82.58</td><td>70.46</td><td>80.69</td><td>87.56</td></tr>
+                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>64.51</td><td>74.27</td><td>84.79</td><td>72.97</td><td>83.40</td><td>87.77</td></tr>
+                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>69.52</td><td>79.19</td><td>87.51</td><td>75.00</td><td>84.05</td><td>89.86</td></tr>
+                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>70.91</td><td>79.04</td><td>88.94</td><td>73.12</td><td>82.57</td><td>89.08</td></tr>
+                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>72.70</td><td>82.59</td><td>88.45</td><td>76.79</td><td>85.88</td><td>89.86</td></tr>
+                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>68.01</td><td>78.04</td><td>86.20</td><td>74.86</td><td>84.44</td><td>88.96</td></tr>
+                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>74.50</td><td>84.05</td><td>89.26</td><td>77.46</td><td>86.38</td><td><u>90.34</u></td></tr>
+                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>75.37</u></td><td><u>84.35</u></td><td><u>89.60</u></td><td><u>77.69</u></td><td><u>86.64</u></td><td>90.29</td></tr>
+                            <tr class="highlight-row">
+                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
+                                <td>76.83</td><td>86.13</td><td>89.86</td><td>79.98</td><td>88.21</td><td>91.27</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table VIII: Efficiency -->
+            <div id="res-eff" class="tab-panel">
+                <div class="table-meta">
+                    <span class="tab-caption">Table VIII: Model Complexity &amp; Runtime Efficiency at 512×512 Input Resolution on One RTX 3090 GPU.</span>
+                    <span class="gain-badge"><i class="fas fa-feather"></i> Lowest Trainable Params (4.44M)</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Trainable (M) ↓</th>
+                                <th>Frozen (M)</th>
+                                <th>Inference (M) ↓</th>
+                                <th>FLOPs (G) ↓</th>
+                                <th>Latency (ms) ↓</th>
+                                <th>FPS ↑</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>FixMatch</td><td>59.46</td><td>0.00</td><td>59.46</td><td>191.27</td><td><b>32.10</b></td><td><b>31.16</b></td></tr>
+                            <tr><td>U2PL</td><td>64.46</td><td>0.00</td><td>64.46</td><td>650.83</td><td>102.34</td><td>9.77</td></tr>
+                            <tr><td>WSCL</td><td>42.94</td><td>0.00</td><td>42.94</td><td>358.12</td><td>66.56</td><td>15.02</td></tr>
+                            <tr><td>UniMatch</td><td>59.46</td><td>0.00</td><td>59.46</td><td>191.27</td><td>33.14</td><td>30.17</td></tr>
+                            <tr><td>DWL</td><td>43.92</td><td>0.00</td><td>43.92</td><td>345.88</td><td>77.84</td><td>12.85</td></tr>
+                            <tr><td>MUCA</td><td><u>27.35</u></td><td>0.00</td><td><b>27.35</b></td><td><b>113.50</b></td><td>47.01</td><td>21.27</td></tr>
+                            <tr><td>U-MCL</td><td>59.46</td><td>0.00</td><td>59.46</td><td>191.27</td><td><u>32.55</u></td><td><u>30.72</u></td></tr>
+                            <tr><td>Co2S</td><td>30.57</td><td>57.85</td><td>88.41</td><td>246.07</td><td>65.29</td><td>15.32</td></tr>
+                            <tr class="highlight-row">
+                                <td>FreqDA-MoE (Ours)</td><td>4.44</td><td>89.67</td><td>94.11</td><td>206.95</td><td>64.99</td><td>15.39</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== IN-DEPTH DIAGNOSTICS & ABLATION ===================== -->
+<section class="section-band" id="analysis">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker">Mechanistic Evidence &amp; Controlled Ablations</span>
+            <h2>In-Depth Analysis &amp; Diagnostics</h2>
+            <p class="section-subtitle">
+                Disentangling inference-time reliance (<strong>Mode A</strong>) from training-time architectural gains (<strong>Mode B</strong>) on WHDLD 10% (988 validation images, 1,000 paired bootstrap replicates).
+            </p>
+        </div>
+
+        <div data-tab-group>
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="ana-abl"><i class="fas fa-list-check"></i> Module Ablations</button>
+                <button class="tab-btn" data-tab="ana-pap"><i class="fas fa-filter"></i> PAP Reliability Audit</button>
+                <button class="tab-btn" data-tab="ana-sbmoe"><i class="fas fa-layer-group"></i> SB-MoE &amp; Band Tokens</button>
+                <button class="tab-btn" data-tab="ana-hyper"><i class="fas fa-sliders"></i> Hyperparameter Sweeps</button>
+            </div>
+
+            <!-- Tab 1: Module Ablations -->
+            <div id="ana-abl" class="tab-panel active">
+                <div class="table-meta">
+                    <span class="tab-caption">Table VI: Mode B Independently Retrained Module Ablation on WHDLD (10% Labels, %).</span>
+                </div>
+                <div class="table-wrapper" style="margin-bottom:24px;">
+                    <table class="results-table">
+                        <thead>
+                            <tr><th>Variant (Mode B)</th><th>mIoU (%)</th><th>ΔmIoU (pp)</th><th>mF1 (%)</th><th>Kappa (%)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="subhead-row"><td colspan="5">(a) Spectral supervision components</td></tr>
+                            <tr><td>w/o APD (λ<sub>apd</sub> = 0)</td><td>62.29</td><td class="delta-neg">−0.85</td><td>75.10</td><td>77.14</td></tr>
+                            <tr><td>w/o PAP (confidence only)</td><td>62.65</td><td class="delta-neg">−0.49</td><td><u>75.42</u></td><td>77.44</td></tr>
+                            <tr><td>w/o Amp bank (unlabeled batch ref.)</td><td><u>62.69</u></td><td class="delta-neg">−0.45</td><td><u>75.42</u></td><td>77.53</td></tr>
+                            <tr class="subhead-row"><td colspan="5">(b) Scale-band decoder components</td></tr>
+                            <tr><td>w/o SB-MoE (bypassed)</td><td>61.42</td><td class="delta-neg">−1.72</td><td>74.45</td><td>76.07</td></tr>
+                            <tr><td>Uniform MoE (fixed 1/3 routing)</td><td>62.63</td><td class="delta-neg">−0.52</td><td>75.39</td><td>77.47</td></tr>
+                            <tr><td>w/o Band token</td><td>62.60</td><td class="delta-neg">−0.54</td><td>75.33</td><td><u>77.54</u></td></tr>
+                            <tr class="highlight-row"><td>Full (FreqDA-MoE)</td><td>63.14</td><td>--</td><td>75.82</td><td>77.84</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="two-col-grid">
+                    <div>
+                        <div class="tab-caption" style="margin-bottom:8px;">Extended SB-MoE Dissection (Mode B, WHDLD 10%)</div>
+                        <div class="table-wrapper">
+                            <table class="results-table" style="min-width:0;">
+                                <thead>
+                                    <tr><th>Variant</th><th>DCT</th><th>Kernels</th><th>Router</th><th>mIoU</th><th>Δ</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>w/o SB-MoE</td><td>×</td><td>--</td><td>--</td><td>61.42</td><td class="delta-neg">−1.72</td></tr>
+                                    <tr><td>Full-spectrum MoE</td><td>×</td><td>7, 5, 3</td><td>Learned</td><td>62.06</td><td class="delta-neg">−1.08</td></tr>
+                                    <tr><td>Same-kernel MoE</td><td>✓</td><td>5, 5, 5</td><td>Learned</td><td><u>62.86</u></td><td class="delta-neg">−0.28</td></tr>
+                                    <tr><td>Reversed-band MoE</td><td>✓</td><td>3, 5, 7</td><td>Learned</td><td>62.44</td><td class="delta-neg">−0.70</td></tr>
+                                    <tr><td>Uniform MoE</td><td>✓</td><td>7, 5, 3</td><td>Uniform</td><td>62.63</td><td class="delta-neg">−0.52</td></tr>
+                                    <tr class="highlight-row"><td>Full SB-MoE</td><td>✓</td><td>7, 5, 3</td><td>Learned</td><td>63.14</td><td>--</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="tab-caption" style="margin-bottom:8px;">Extended Band-Token Pathway Dissection (Mode B)</div>
+                        <div class="table-wrapper">
+                            <table class="results-table" style="min-width:0;">
+                                <thead>
+                                    <tr><th>Variant</th><th>BT</th><th>C2B Agg.</th><th>mIoU</th><th>Δ<sub>base</sub></th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>w/o Band Token</td><td>×</td><td>×</td><td>62.60</td><td>--</td></tr>
+                                    <tr><td>Band Token Only</td><td>✓</td><td>×</td><td>62.66</td><td class="delta-pos">+0.06</td></tr>
+                                    <tr><td>+ Uniform Agg.</td><td>✓</td><td>Uniform</td><td><u>62.79</u></td><td class="delta-pos">+0.19</td></tr>
+                                    <tr class="highlight-row"><td>Full (FreqDA-MoE)</td><td>✓</td><td>Learned</td><td>63.14</td><td class="delta-pos">+0.54</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: PAP Reliability Audit -->
+            <div id="ana-pap" class="tab-panel">
+                <div class="figure-card" style="margin-top:0;">
+                    <div class="zoom-trigger">
+                        <img src="static/images/pap_five_datasets_accuracy.png" alt="Pseudo-label accuracy across all five benchmarks" data-caption="Fig. 5. Pseudo-label accuracy across score thresholds comparing confidence-only (c) vs. PAP-weighted (c·ρ) selection across all five benchmarks.">
+                        <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+                    </div>
+                    <p class="fig-caption">
+                        <strong>Fig. 5 — Cross-Benchmark Pseudo-Label Precision Audit.</strong> Incorporating phase-agreement weighting ρ raises selected pseudo-label accuracy monotonically across all five benchmarks and every cutoff, peaking at <strong>+1.72 pp</strong> on WHDLD, <strong>+1.54 pp</strong> on LoveDA, and <strong>+1.39 pp</strong> on Potsdam.
+                    </p>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="figure-card" style="margin:0;">
+                        <div class="zoom-trigger">
+                            <img src="static/images/rho_correctness.png" alt="Sample-level PAP filtering diagnostics" data-caption="Fig. 6. Sample-level PAP filtering diagnostics on LoveDA (top) and Potsdam (bottom): red marks discarded errors while blue marks discarded correct pixels.">
+                            <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+                        </div>
+                        <p class="fig-caption">
+                            <strong>Fig. 6 — Spatial PAP Filtering Diagnostics.</strong> On both LoveDA (interior misclassifications) and Potsdam (curved boundaries), ρ-weighting selectively suppresses errors (red, rightmost column) while discarding very few correct pixels (blue).
+                        </p>
+                    </div>
+                    <div class="figure-card" style="margin:0;">
+                        <div class="zoom-trigger">
+                            <img src="static/images/cons_cmp.png" alt="Low-frequency perturbation consistency comparison" data-caption="Prediction stability under an identical phase-preserving low-frequency amplitude shift (x → x') on WHDLD: FreqDA-MoE cuts pixel flip rate by 47.1% relative to FixMatch (9.1% vs. 17.2%).">
+                            <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+                        </div>
+                        <p class="fig-caption">
+                            <strong>Appearance-Shift Stress Test (WHDLD 10%).</strong> Under an identical phase-preserving low-frequency perturbation (<i>x</i> → <i>x'</i>), FreqDA-MoE reduces pixel prediction flip rate from <strong>17.2%</strong> (FixMatch) down to <strong>9.1%</strong> (a 47.1% relative reduction) with higher IoU retention (47.33 → 46.29 vs. 41.22 → 39.74).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: SB-MoE & Complementary Decoding -->
+            <div id="ana-sbmoe" class="tab-panel">
+                <div class="two-col-grid">
+                    <div class="figure-card" style="margin:0;">
+                        <div class="zoom-trigger">
+                            <img src="static/images/sbmoe_functional_interventions.png" alt="Mode A functional interventions on SB-MoE" data-caption="Fig. 7. Mode A inference-time functional interventions on the frozen Full checkpoint (WHDLD 10%, 95% paired bootstrap CIs).">
+                            <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+                        </div>
+                        <p class="fig-caption">
+                            <strong>Fig. 7 — Mode A Functional Interventions.</strong> Cyclically rolling spatial routing <b>R</b> degrades mIoU by <strong>−1.21 pp</strong> (nearly matching full bypass at −1.44 pp), proving genuine band–expert binding. Dropping Low impairs broad interiors (−2.79 pp), whereas dropping Middle/High selectively degrades boundaries (−0.25 / −0.32 pp).
+                        </p>
+                    </div>
+                    <div class="figure-card" style="margin:0;">
+                        <div class="zoom-trigger">
+                            <img src="static/images/decoder_decoupling_sbmoe_vs_bandtoken.png" alt="Mode B decoupling of SB-MoE routing vs band tokens" data-caption="Fig. 8. Mode B decoupling of SB-MoE routing (Full − Uniform MoE) vs. band tokens (Full − w/o Band token) across Interior/Boundary, Small/Medium/Large regions, and class counts.">
+                            <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+                        </div>
+                        <p class="fig-caption">
+                            <strong>Fig. 8 — Complementary Division of Labor.</strong> SB-MoE routing concentrates gains on <strong>boundaries (+0.68 pp)</strong> and <strong>Small/Medium structures (+1.21 / +1.28 pp)</strong>; conversely, band tokens deliver over double the gain on <strong>interiors (+0.73 pp)</strong> and strictly positive lifts across <strong>Medium/Large regions</strong> and all multi-class scenes (4–6 classes).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="figure-card">
+                    <div class="zoom-trigger">
+                        <img src="static/images/sbmoe_routing.png" alt="Spatial SB-MoE routing weights on WHDLD" data-caption="Dense spatial SB-MoE routing weights R across three WHDLD validation scenes showing selective activation of Low, Mid, and High frequency-band experts." style="max-width:880px;">
+                        <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+                    </div>
+                    <p class="fig-caption">
+                        <strong>Spatial SB-MoE Routing Visualization (WHDLD).</strong> Dense pixel-wise routing weights <b>R</b> adapt dynamically to local content: broad homogeneous vegetation and roofs engage low-frequency context, while narrow trails, water–land transitions, and crisp structural boundaries activate middle- and high-frequency experts.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab 4: Hyperparameter Sensitivity -->
+            <div id="ana-hyper" class="tab-panel">
+                <p style="text-align:center;color:var(--ink-secondary);font-size:0.9rem;margin-top:0;margin-bottom:18px;">
+                    Single-factor Mode B sensitivity sweeps on WHDLD (10% labels, 80k iterations, %). Highlighted rows mark paper defaults.
+                </p>
+                <div class="hyper-grid">
+                    <div class="mini-table-card">
+                        <h4>(a) Confidence Threshold τ</h4>
+                        <table class="mini-table">
+                            <thead><tr><th>τ</th><th>mIoU</th><th>mF1</th><th>Kappa</th></tr></thead>
+                            <tbody>
+                                <tr><td>0.90</td><td>63.10</td><td>75.79</td><td><b>77.86</b></td></tr>
+                                <tr class="default-row"><td>0.95</td><td>63.14</td><td>75.82</td><td>77.84</td></tr>
+                                <tr><td>0.97</td><td>63.03</td><td>75.76</td><td>77.70</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table-card">
+                        <h4>(b) APD Consistency Weight λ<sub>apd</sub></h4>
+                        <table class="mini-table">
+                            <thead><tr><th>λ<sub>apd</sub></th><th>mIoU</th><th>mF1</th><th>Kappa</th></tr></thead>
+                            <tbody>
+                                <tr><td>0.1</td><td>62.68</td><td>75.45</td><td>77.52</td></tr>
+                                <tr><td>0.5</td><td>62.86</td><td>75.58</td><td>77.63</td></tr>
+                                <tr class="default-row"><td>1.0</td><td>63.14</td><td>75.82</td><td>77.84</td></tr>
+                                <tr><td>1.5</td><td>62.93</td><td>75.65</td><td>77.63</td></tr>
+                                <tr><td>2.0</td><td>62.67</td><td>75.38</td><td>77.51</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table-card">
+                        <h4>(c) APD Range (δ, β)</h4>
+                        <table class="mini-table">
+                            <thead><tr><th>(δ, β)</th><th>mIoU</th><th>mF1</th><th>Kappa</th></tr></thead>
+                            <tbody>
+                                <tr><td>(0.10, 0.30)</td><td>62.57</td><td>75.33</td><td>77.47</td></tr>
+                                <tr><td>(0.05, 0.50)</td><td>62.81</td><td>75.56</td><td>77.61</td></tr>
+                                <tr class="default-row"><td>(0.10, 0.50)</td><td>63.14</td><td>75.82</td><td>77.84</td></tr>
+                                <tr><td>(0.20, 0.50)</td><td>62.71</td><td>75.46</td><td>77.49</td></tr>
+                                <tr><td>(0.10, 0.70)</td><td>62.73</td><td>75.46</td><td>77.54</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table-card">
+                        <h4>(d) Teacher Probe Count M</h4>
+                        <table class="mini-table">
+                            <thead><tr><th>M</th><th>mIoU</th><th>mF1</th><th>Kappa</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td>62.72</td><td>75.46</td><td>77.63</td></tr>
+                                <tr class="default-row"><td>2</td><td>63.14</td><td>75.82</td><td>77.84</td></tr>
+                                <tr><td>3</td><td>62.70</td><td>75.43</td><td>77.57</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table-card">
+                        <h4>(e) DCT Frequency Bands N</h4>
+                        <table class="mini-table">
+                            <thead><tr><th>N</th><th>mIoU</th><th>mF1</th><th>Kappa</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td>62.42</td><td>75.25</td><td>77.15</td></tr>
+                                <tr><td>2</td><td>62.61</td><td>75.37</td><td>77.38</td></tr>
+                                <tr class="default-row"><td>3</td><td>63.14</td><td>75.82</td><td>77.84</td></tr>
+                                <tr><td>4</td><td>62.85</td><td>75.59</td><td>77.60</td></tr>
+                                <tr><td>5</td><td>62.73</td><td>75.47</td><td>77.59</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mini-table-card">
+                        <h4>(f) Balance Weight λ<sub>bal</sub></h4>
+                        <table class="mini-table">
+                            <thead><tr><th>λ<sub>bal</sub></th><th>mIoU</th><th>mF1</th><th>Kappa</th></tr></thead>
+                            <tbody>
+                                <tr><td>0</td><td>62.84</td><td>75.56</td><td>77.61</td></tr>
+                                <tr><td>0.005</td><td>62.97</td><td>75.69</td><td>77.63</td></tr>
+                                <tr class="default-row"><td>0.01</td><td>63.14</td><td>75.82</td><td>77.84</td></tr>
+                                <tr><td>0.02</td><td>62.85</td><td>75.58</td><td>77.63</td></tr>
+                                <tr><td>0.1</td><td>62.76</td><td>75.49</td><td>77.59</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== QUALITATIVE VISUALIZATIONS ===================== -->
+<section class="section-band alt" id="visualizations">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker">Qualitative Results</span>
+            <h2>Visual Comparisons Across All Five Benchmarks</h2>
+            <p class="section-subtitle">
+                Click any image to inspect full-resolution segmentation boundaries and fine structures against Suponly and eight state-of-the-art semi-supervised methods.
+            </p>
+        </div>
+
+        <!-- All 5 Datasets Summary Figure -->
+        <div class="figure-card" style="margin-bottom: 30px;">
+            <div class="zoom-trigger">
+                <img src="static/images/vis_all.png" alt="Qualitative comparison across all five benchmarks" data-caption="Fig. 4. Qualitative comparison across WHDLD, LoveDA, ISPRS Potsdam, MER, and GID-15 against Suponly and eight SOTA SSS methods.">
+                <span class="zoom-hint"><i class="fas fa-search-plus"></i> Click to zoom</span>
+            </div>
+            <p class="fig-caption">
+                <strong>Fig. 4 — Cross-Benchmark Qualitative Overview.</strong> FreqDA-MoE preserves crisp buildings, narrow roads, and bare-soil parcels on WHDLD, recovers clean water–land transitions without shoreline barren hallucinations on LoveDA, separates closely parked vehicles and vegetation layers on Potsdam, suppresses noisy sand/rock over-segmentation on MER, and maintains continuous thin road corridors on GID-15.
+            </p>
+        </div>
+
+        <!-- Per-Dataset Carousel -->
+        <div class="tab-buttons" id="vis-dataset-pills">
+            <button class="tab-btn active">WHDLD</button>
+            <button class="tab-btn">LoveDA</button>
+            <button class="tab-btn">ISPRS Potsdam</button>
+            <button class="tab-btn">MER (Mars-Seg)</button>
+            <button class="tab-btn">GID-15</button>
+        </div>
+
+        <div class="carousel-shell">
+            <button class="carousel-btn prev" id="vis-prev" aria-label="Previous dataset"><i class="fas fa-chevron-left"></i></button>
+            <div class="carousel-viewport">
+                <div class="carousel-track" id="vis-carousel-track">
+                    <div class="carousel-slide">
+                        <div class="zoom-trigger">
+                            <img src="static/images/vis_whdld.png" alt="Qualitative comparison on WHDLD" data-caption="Multi-sample qualitative comparison on WHDLD (6 land-cover classes).">
+                        </div>
+                        <div class="carousel-caption">WHDLD — Optical Satellite Urban &amp; Agricultural Scenes (6 Classes)</div>
+                        <div class="carousel-subcap">Sharp building footprints, continuous narrow roads, and accurate bare-soil separation without interior fragmentation.</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <div class="zoom-trigger">
+                            <img src="static/images/vis_loveda.png" alt="Qualitative comparison on LoveDA" data-caption="Multi-sample qualitative comparison on LoveDA (7 urban–rural classes).">
+                        </div>
+                        <div class="carousel-caption">LoveDA — Urban–Rural Cross-Domain Benchmark (7 Classes)</div>
+                        <div class="carousel-subcap">Clean water–shoreline delineation and robust land-cover consistency under pronounced urban–rural spectral shifts.</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <div class="zoom-trigger">
+                            <img src="static/images/vis_potsdam.png" alt="Qualitative comparison on ISPRS Potsdam" data-caption="Multi-sample qualitative comparison on ISPRS Potsdam (6 aerial urban classes, 5 cm GSD).">
+                        </div>
+                        <div class="carousel-caption">ISPRS Potsdam — High-Resolution 5 cm Aerial Orthophotos (6 Classes)</div>
+                        <div class="carousel-subcap">Crisp separation of closely parked cars, slender street edges, trees, and low vegetation.</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <div class="zoom-trigger">
+                            <img src="static/images/vis_mer.png" alt="Qualitative comparison on MER (Mars-Seg)" data-caption="Multi-sample qualitative comparison on MER / Mars-Seg (9 planetary rover terrain classes).">
+                        </div>
+                        <div class="carousel-caption">MER (Mars-Seg) — Grayscale Planetary Rover Terrain Imagery (9 Classes)</div>
+                        <div class="carousel-subcap">Suppresses noisy rock/sand over-segmentation and preserves rover tracks and bedrock contours.</div>
+                    </div>
+                    <div class="carousel-slide">
+                        <div class="zoom-trigger">
+                            <img src="static/images/vis_gid.png" alt="Qualitative comparison on GID-15" data-caption="Multi-sample qualitative comparison on GID-15 (15 fine-grained GaoFen-2 land-cover classes).">
+                        </div>
+                        <div class="carousel-caption">GID-15 — Fine-Grained GaoFen-2 Land-Cover Mapping (15 Classes)</div>
+                        <div class="carousel-subcap">Eliminates broad false-positive patches while preserving narrow traffic corridors and fine rural/urban categories.</div>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-btn next" id="vis-next" aria-label="Next dataset"><i class="fas fa-chevron-right"></i></button>
+
+            <div class="carousel-dots" id="vis-carousel-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== CITATION ===================== -->
+<section class="section-band" id="citation">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-kicker">Reference</span>
+            <h2>Citation</h2>
+            <p class="section-subtitle">If you find FreqDA-MoE, our pretrained weights, or our code useful in your research, please consider citing:</p>
+        </div>
+
+        <div class="bibtex-wrap">
+            <pre class="bibtex-code" id="bibtex-content">@article{he2026freqdamoe,
+  author={He, Zhangyu and Sun, Rui and Chen, Yujia and Wang, Bingzhou and Li, Aibing and Zhang, Tianzhu},
+  journal={IEEE Transactions on Multimedia},
+  title={FreqDA-MoE: Frequency-Decoupled Adaptation With Scale-Band Experts for Semi-Supervised Remote Sensing Segmentation},
+  year={2026}
+}</pre>
+            <button class="copy-btn" id="copy-bibtex"><i class="far fa-copy"></i> Copy</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+    <div class="container footer-grid">
+        <div>
+            <h4>Acknowledgements</h4>
+            <p>
+                Our implementation builds on the image encoder and two-way transformer components of
+                <a href="https://github.com/facebookresearch/segment-anything" target="_blank" rel="noopener">Segment Anything (SAM)</a>
+                and follows the benchmark split protocols from
+                <a href="https://github.com/XavierJiezou/Co2S" target="_blank" rel="noopener">Co2S</a>.
+                Project page design is inspired by Co2S and <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>.
+            </p>
+        </div>
+        <div style="text-align:right;">
+            <h4>Resources</h4>
+            <p>
+                <a href="https://github.com/hzy681-spec/FreqDA-MoE" target="_blank" rel="noopener">GitHub Repository</a> ·
+                <a href="https://drive.google.com/drive/folders/1x5yP5zVPOSxQc2e_b1LwWE0y_-lxENxl?usp=sharing" target="_blank" rel="noopener">Datasets</a> ·
+                <a href="https://drive.google.com/drive/folders/1PdVz5vMGoRJpOK1hSvKWizkg1ufOwwm1?usp=sharing" target="_blank" rel="noopener">Checkpoints</a> ·
+                <a href="https://drive.google.com/drive/folders/1vHiZOADeLiPbA9_HvpD5C2bL-_TJrcJ5?usp=sharing" target="_blank" rel="noopener">SAM Weights</a>
+            </p>
+            <p style="margin-top:8px;color:#64748b;">© 2026 FreqDA-MoE Authors (USTC &amp; Tsinghua University)</p>
+        </div>
+    </div>
+</footer>
+
+<script src="static/js/script.js"></script>
+</body>
+</html>
