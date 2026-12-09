@@ -112,7 +112,7 @@ function fallbackCopy(text, cb) {
     cb();
 }
 
-/* 5. Generic Scoped Tab Groups */
+/* 5. Generic Scoped Tab & Sub-Tab Groups */
 function initTabs() {
     document.querySelectorAll('[data-tab-group]').forEach(group => {
         const buttons = group.querySelectorAll(':scope > .tab-buttons .tab-btn');
@@ -120,6 +120,18 @@ function initTabs() {
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = btn.dataset.tab;
+                buttons.forEach(b => b.classList.toggle('active', b === btn));
+                panels.forEach(p => p.classList.toggle('active', p.id === target));
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-subtab-group]').forEach(group => {
+        const buttons = group.querySelectorAll(':scope > .sub-tab-buttons .sub-tab-btn');
+        const panels = group.querySelectorAll(':scope > .sub-tab-panel');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.subtab;
                 buttons.forEach(b => b.classList.toggle('active', b === btn));
                 panels.forEach(p => p.classList.toggle('active', p.id === target));
             });

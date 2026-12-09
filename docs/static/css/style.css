@@ -141,6 +141,10 @@ body {
     padding: 0 24px;
 }
 
+.container.container-wide {
+    max-width: 1200px;
+}
+
 /* Typography */
 .section-kicker {
     display: inline-block;
@@ -670,6 +674,49 @@ h1.paper-title .brand-gradient {
     display: block;
 }
 
+/* Sub-tabs (Labeled Ratio Switcher) */
+.sub-tab-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 18px;
+}
+
+.sub-tab-btn {
+    padding: 6px 16px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.sub-tab-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.sub-tab-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.12);
+}
+
+.sub-tab-panel {
+    display: none;
+    animation: fadeUp 0.24s ease;
+}
+
+.sub-tab-panel.active {
+    display: block;
+}
+
 @keyframes fadeUp {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
@@ -716,16 +763,35 @@ h1.paper-title .brand-gradient {
     width: 100%;
     border-collapse: collapse;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.84rem;
-    min-width: 620px;
+    font-size: 0.83rem;
+    min-width: 660px;
 }
 
 .results-table th,
 .results-table td {
-    padding: 11px 10px;
+    padding: 10px 9px;
     text-align: center;
     border-bottom: 1px solid #f1f5f9;
     white-space: nowrap;
+}
+
+.results-table.compact-table {
+    font-size: 0.78rem;
+}
+
+.results-table.compact-table th,
+.results-table.compact-table td {
+    padding: 9px 6px;
+}
+
+.results-table.gid-table {
+    font-size: 0.74rem;
+    min-width: 1080px;
+}
+
+.results-table.gid-table th,
+.results-table.gid-table td {
+    padding: 8px 5px;
 }
 
 .results-table thead th {
@@ -738,27 +804,67 @@ h1.paper-title .brand-gradient {
 
 .results-table thead tr.group-row th {
     background: #e8eef7;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     letter-spacing: 0.01em;
 }
 
+.results-table thead th[title] {
+    cursor: help;
+    text-decoration: underline dotted #94a3b8;
+    text-underline-offset: 3px;
+}
+
+.results-table .overall-sep {
+    border-left: 1.5px solid #cbd5e1;
+}
+
+.results-table tbody td.overall-col {
+    background-color: rgba(241, 245, 249, 0.45);
+}
+
 .results-table tbody tr:hover {
-    background: #fafcff;
+    background: #f8fbff;
 }
 
 .results-table td:first-child,
 .results-table th:first-child {
     font-family: 'Plus Jakarta Sans', sans-serif;
     text-align: left;
-    padding-left: 16px;
+    padding-left: 14px;
+    padding-right: 10px;
     font-weight: 600;
     color: var(--ink);
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
+}
+
+.results-table thead th:first-child {
+    background-color: #e8eef7;
+    z-index: 3;
+}
+
+.results-table tbody tr:hover td:first-child {
+    background-color: #f8fbff;
 }
 
 .results-table td.venue-cell {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--ink-muted);
+}
+
+.results-table td b {
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.results-table td u {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
 }
 
 .results-table tr.subhead-row td {
@@ -778,14 +884,52 @@ h1.paper-title .brand-gradient {
 }
 
 .results-table tr.highlight-row td {
-    color: #1d4ed8;
-    font-weight: 700;
+    color: #1e3a8a;
+    font-weight: 500;
     border-bottom: none;
 }
 
+.results-table tr.highlight-row td.overall-col {
+    background: rgba(219, 234, 254, 0.45);
+}
+
+.results-table tr.highlight-row td b {
+    color: #1d4ed8;
+    font-weight: 800;
+}
+
+.results-table tr.highlight-row td u {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
 .results-table tr.highlight-row td:first-child {
+    background: #eff6ff;
     color: #0f172a;
     font-weight: 800;
+}
+
+.abbr-legend {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+}
+
+.abbr-legend strong {
+    color: var(--ink);
+}
+
+.scroll-hint {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .delta-neg {

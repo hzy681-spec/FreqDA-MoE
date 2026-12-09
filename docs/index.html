@@ -284,12 +284,12 @@
 
 <!-- ===================== QUANTITATIVE RESULTS ===================== -->
 <section class="section-band alt" id="results">
-    <div class="container">
+    <div class="container container-wide">
         <div class="section-header">
             <span class="section-kicker">Quantitative Benchmarks</span>
             <h2>Comparison With State-of-the-Art Methods</h2>
             <p class="section-subtitle">
-                Evaluated across five remote-sensing benchmarks and ten labeled-ratio protocols under identical shared splits (mIoU, mF1, and 100×Cohen's Kappa in %). <strong>Bold</strong>: Best, <u>Underline</u>: Second-Best.
+                Complete per-class IoU and overall metrics (mIoU, mF1, and 100×Cohen's Kappa, all in %) across five remote-sensing benchmarks and ten labeled-ratio protocols under identical shared splits. <strong>Bold</strong>: Best, <u>Underline</u>: Second-Best.
             </p>
         </div>
 
@@ -303,198 +303,387 @@
                 <button class="tab-btn" data-tab="res-eff"><i class="fas fa-gauge-high"></i> Efficiency</button>
             </div>
 
-            <!-- Table I: WHDLD -->
-            <div id="res-whdld" class="tab-panel active">
-                <div class="table-meta">
-                    <span class="tab-caption">Table I: Quantitative Comparison on WHDLD (6 classes, 256×256, 3,952 train / 988 val).</span>
-                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.35 / +1.12 mIoU vs. Co2S</span>
+            <!-- Table I: Class-wise IoU and Overall Metrics on WHDLD -->
+            <div id="res-whdld" class="tab-panel active" data-subtab-group>
+                <div class="sub-tab-buttons">
+                    <button class="sub-tab-btn active" data-subtab="whdld-5">5% Labeled (198)</button>
+                    <button class="sub-tab-btn" data-subtab="whdld-10">10% Labeled (395)</button>
                 </div>
-                <div class="table-wrapper">
-                    <table class="results-table">
-                        <thead>
-                            <tr class="group-row">
-                                <th rowspan="2">Method</th>
-                                <th rowspan="2">Venue</th>
-                                <th colspan="3">5% Labeled (198)</th>
-                                <th colspan="3">10% Labeled (395)</th>
-                            </tr>
-                            <tr>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>54.39</td><td>68.15</td><td>70.68</td><td>56.50</td><td>70.16</td><td>72.14</td></tr>
-                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>56.19</td><td>69.22</td><td>73.21</td><td>58.71</td><td>71.80</td><td>74.90</td></tr>
-                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>57.16</td><td>70.49</td><td>73.55</td><td>60.44</td><td>73.50</td><td>75.86</td></tr>
-                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>54.70</td><td>68.32</td><td>70.84</td><td>56.57</td><td>70.25</td><td>71.95</td></tr>
-                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>57.90</td><td>71.07</td><td>74.16</td><td>59.43</td><td>72.44</td><td>75.49</td></tr>
-                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>58.25</td><td>71.72</td><td>73.48</td><td>59.79</td><td>73.00</td><td>74.97</td></tr>
-                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>58.99</td><td>72.35</td><td>74.36</td><td>60.54</td><td>73.73</td><td>75.61</td></tr>
-                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>58.20</td><td>71.56</td><td>73.99</td><td>60.17</td><td>73.40</td><td>75.45</td></tr>
-                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>61.22</u></td><td><u>74.22</u></td><td><u>76.38</u></td><td><u>62.02</u></td><td><u>74.66</u></td><td><u>76.84</u></td></tr>
-                            <tr class="highlight-row">
-                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
-                                <td>61.57</td><td>74.46</td><td>76.65</td><td>63.14</td><td>75.82</td><td>77.84</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div id="whdld-5" class="sub-tab-panel active">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table I: Class-wise IoU and Overall Metrics on WHDLD — 5% Labeled (198) (6 classes, 256×256, 3,952 train / 988 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.35 mIoU vs. Co2S · #1 on 3/6 classes & all overall metrics</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="6">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th>Building</th><th>Road</th><th>Pavement</th><th>Vegetation</th><th>Bare soil</th><th>Water</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>49.80</td><td>45.57</td><td>35.36</td><td>75.06</td><td>31.05</td><td>89.48</td><td class="overall-sep overall-col">54.39</td><td class="overall-col">68.15</td><td class="overall-col">70.68</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>53.79</td><td>50.71</td><td>38.43</td><td>76.93</td><td>24.47</td><td>92.82</td><td class="overall-sep overall-col">56.19</td><td class="overall-col">69.22</td><td class="overall-col">73.21</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>52.76</td><td>51.30</td><td>37.69</td><td>77.78</td><td>31.67</td><td>91.77</td><td class="overall-sep overall-col">57.16</td><td class="overall-col">70.49</td><td class="overall-col">73.55</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>49.91</td><td>48.46</td><td>34.80</td><td>74.64</td><td>29.76</td><td>90.65</td><td class="overall-sep overall-col">54.70</td><td class="overall-col">68.32</td><td class="overall-col">70.84</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>54.55</td><td>51.98</td><td>38.84</td><td>77.52</td><td>31.43</td><td>93.28</td><td class="overall-sep overall-col">57.90</td><td class="overall-col">71.07</td><td class="overall-col">74.16</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>51.19</td><td>51.40</td><td>39.06</td><td>76.93</td><td>38.26</td><td>92.67</td><td class="overall-sep overall-col">58.25</td><td class="overall-col">71.72</td><td class="overall-col">73.48</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>53.91</td><td>52.47</td><td>40.58</td><td>77.54</td><td>37.07</td><td>92.38</td><td class="overall-sep overall-col">58.99</td><td class="overall-col">72.35</td><td class="overall-col">74.36</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>54.04</td><td>51.33</td><td>39.01</td><td>77.35</td><td>35.11</td><td>92.35</td><td class="overall-sep overall-col">58.20</td><td class="overall-col">71.56</td><td class="overall-col">73.99</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>57.04</u></td><td><u>55.35</u></td><td><b>42.15</b></td><td><b>79.30</b></td><td><b>39.82</b></td><td><u>93.64</u></td><td class="overall-sep overall-col"><u>61.22</u></td><td class="overall-col"><u>74.22</u></td><td class="overall-col"><u>76.38</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><b>58.36</b></td><td><b>56.99</b></td><td><u>41.91</u></td><td><u>79.25</u></td><td><u>38.96</u></td><td><b>93.92</b></td><td class="overall-sep overall-col"><b>61.57</b></td><td class="overall-col"><b>74.46</b></td><td class="overall-col"><b>76.65</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Table II: LoveDA -->
-            <div id="res-loveda" class="tab-panel">
-                <div class="table-meta">
-                    <span class="tab-caption">Table II: Quantitative Comparison on LoveDA (7 classes, 1024×1024, 3,353 train / 838 val).</span>
-                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.94 / +1.26 mIoU vs. Co2S</span>
-                </div>
-                <div class="table-wrapper">
-                    <table class="results-table">
-                        <thead>
-                            <tr class="group-row">
-                                <th rowspan="2">Method</th>
-                                <th rowspan="2">Venue</th>
-                                <th colspan="3">5% Labeled (168)</th>
-                                <th colspan="3">10% Labeled (335)</th>
-                            </tr>
-                            <tr>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>50.38</td><td>66.42</td><td>59.66</td><td>54.03</td><td>69.49</td><td>62.90</td></tr>
-                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>55.07</td><td>70.44</td><td>64.23</td><td>59.41</td><td>74.02</td><td>67.90</td></tr>
-                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>56.56</td><td>71.55</td><td>66.01</td><td>58.03</td><td>72.90</td><td>67.22</td></tr>
-                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>55.06</td><td>70.26</td><td>64.45</td><td>58.17</td><td>73.13</td><td>66.36</td></tr>
-                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>56.30</td><td>71.31</td><td>65.62</td><td>59.52</td><td>73.97</td><td>68.72</td></tr>
-                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>57.57</td><td>72.53</td><td>66.58</td><td>57.99</td><td>72.82</td><td>66.48</td></tr>
-                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>55.71</td><td>70.85</td><td>64.65</td><td>59.42</td><td>73.98</td><td>68.40</td></tr>
-                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>56.47</td><td>71.52</td><td>64.73</td><td>59.29</td><td>73.96</td><td>68.38</td></tr>
-                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>58.65</u></td><td><u>73.11</u></td><td><u>67.65</u></td><td><u>61.16</u></td><td><u>75.39</u></td><td><u>69.87</u></td></tr>
-                            <tr class="highlight-row">
-                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
-                                <td>59.59</td><td>73.91</td><td>68.52</td><td>62.42</td><td>76.44</td><td>70.91</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div id="whdld-10" class="sub-tab-panel">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table I: Class-wise IoU and Overall Metrics on WHDLD — 10% Labeled (395) (6 classes, 256×256, 3,952 train / 988 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.12 mIoU vs. Co2S · #1 on all 6/6 classes</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="6">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th>Building</th><th>Road</th><th>Pavement</th><th>Vegetation</th><th>Bare soil</th><th>Water</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>50.72</td><td>48.34</td><td>37.98</td><td>76.08</td><td>34.87</td><td>90.99</td><td class="overall-sep overall-col">56.50</td><td class="overall-col">70.16</td><td class="overall-col">72.14</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>54.80</td><td>53.48</td><td>40.04</td><td>78.26</td><td>32.16</td><td>93.52</td><td class="overall-sep overall-col">58.71</td><td class="overall-col">71.80</td><td class="overall-col">74.90</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>56.15</td><td>54.57</td><td>40.16</td><td>79.27</td><td>38.95</td><td>93.53</td><td class="overall-sep overall-col">60.44</td><td class="overall-col">73.50</td><td class="overall-col">75.86</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>50.46</td><td>50.47</td><td>36.52</td><td>75.29</td><td>35.72</td><td>90.97</td><td class="overall-sep overall-col">56.57</td><td class="overall-col">70.25</td><td class="overall-col">71.95</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>56.52</td><td>54.25</td><td>40.09</td><td>78.68</td><td>33.35</td><td>93.70</td><td class="overall-sep overall-col">59.43</td><td class="overall-col">72.44</td><td class="overall-col">75.49</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>53.79</td><td>53.28</td><td>39.77</td><td>78.33</td><td>39.86</td><td>93.69</td><td class="overall-sep overall-col">59.79</td><td class="overall-col">73.00</td><td class="overall-col">74.97</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>55.82</td><td>54.01</td><td>41.91</td><td>78.22</td><td>40.25</td><td>93.00</td><td class="overall-sep overall-col">60.54</td><td class="overall-col">73.73</td><td class="overall-col">75.61</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>55.35</td><td>53.41</td><td>41.42</td><td>78.17</td><td>39.77</td><td>92.87</td><td class="overall-sep overall-col">60.17</td><td class="overall-col">73.40</td><td class="overall-col">75.45</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>58.50</u></td><td><u>56.20</u></td><td><u>42.85</u></td><td><u>79.91</u></td><td><u>40.70</u></td><td><u>93.98</u></td><td class="overall-sep overall-col"><u>62.02</u></td><td class="overall-col"><u>74.66</u></td><td class="overall-col"><u>76.84</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><b>59.97</b></td><td><b>58.83</b></td><td><b>44.09</b></td><td><b>80.28</b></td><td><b>41.32</b></td><td><b>94.37</b></td><td class="overall-sep overall-col"><b>63.14</b></td><td class="overall-col"><b>75.82</b></td><td class="overall-col"><b>77.84</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <!-- Table III: ISPRS Potsdam -->
-            <div id="res-potsdam" class="tab-panel">
-                <div class="table-meta">
-                    <span class="tab-caption">Table III: Quantitative Comparison on ISPRS Potsdam (6 classes, 512×512, 4,924 train / 548 val).</span>
-                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.38 / +2.33 mIoU vs. Co2S</span>
+            <!-- Table II: Class-wise IoU and Overall Metrics on LoveDA -->
+            <div id="res-loveda" class="tab-panel" data-subtab-group>
+                <div class="sub-tab-buttons">
+                    <button class="sub-tab-btn active" data-subtab="loveda-5">5% Labeled (168)</button>
+                    <button class="sub-tab-btn" data-subtab="loveda-10">10% Labeled (335)</button>
                 </div>
-                <div class="table-wrapper">
-                    <table class="results-table">
-                        <thead>
-                            <tr class="group-row">
-                                <th rowspan="2">Method</th>
-                                <th rowspan="2">Venue</th>
-                                <th colspan="3">5% Labeled (246)</th>
-                                <th colspan="3">10% Labeled (492)</th>
-                            </tr>
-                            <tr>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>67.83</td><td>79.08</td><td>79.02</td><td>73.69</td><td>83.94</td><td>83.16</td></tr>
-                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>74.61</td><td>83.82</td><td>85.12</td><td>79.13</td><td>87.58</td><td>87.42</td></tr>
-                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>73.83</td><td>83.21</td><td>84.43</td><td>78.14</td><td>86.90</td><td>86.67</td></tr>
-                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>74.01</td><td>83.35</td><td>84.84</td><td>78.29</td><td>87.01</td><td>87.04</td></tr>
-                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>74.88</td><td>83.80</td><td>85.30</td><td>79.28</td><td>87.63</td><td>87.63</td></tr>
-                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td><u>75.10</u></td><td>84.14</td><td>85.22</td><td><u>79.82</u></td><td><u>88.03</u></td><td><u>87.98</u></td></tr>
-                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>70.81</td><td>80.93</td><td>82.17</td><td>75.91</td><td>85.25</td><td>85.39</td></tr>
-                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>74.69</td><td>83.90</td><td>84.60</td><td>78.84</td><td>87.36</td><td>87.41</td></tr>
-                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td>75.03</td><td><u>84.17</u></td><td><u>85.35</u></td><td>78.36</td><td>87.09</td><td>87.28</td></tr>
-                            <tr class="highlight-row">
-                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
-                                <td>75.41</td><td>84.21</td><td>85.85</td><td>80.69</td><td>88.74</td><td>88.21</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div id="loveda-5" class="sub-tab-panel active">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table II: Class-wise IoU and Overall Metrics on LoveDA — 5% Labeled (168) (7 classes, 1024×1024, 3,353 train / 838 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.94 mIoU vs. Co2S · +2.68 Building & +2.20 Road</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="7">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th>Background</th><th>Building</th><th>Road</th><th>Water</th><th>Barren</th><th>Forest</th><th>Agriculture</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>43.80</td><td>49.76</td><td>46.57</td><td>62.58</td><td>32.88</td><td>54.53</td><td>62.54</td><td class="overall-sep overall-col">50.38</td><td class="overall-col">66.42</td><td class="overall-col">59.66</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>52.02</td><td>55.78</td><td>51.63</td><td>66.02</td><td>34.56</td><td>58.57</td><td>66.92</td><td class="overall-sep overall-col">55.07</td><td class="overall-col">70.44</td><td class="overall-col">64.23</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>51.26</td><td>55.05</td><td>53.21</td><td>71.47</td><td>35.16</td><td>60.74</td><td>69.01</td><td class="overall-sep overall-col">56.56</td><td class="overall-col">71.55</td><td class="overall-col">66.01</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>53.80</td><td>51.41</td><td>52.20</td><td>67.54</td><td>31.79</td><td>61.01</td><td>67.65</td><td class="overall-sep overall-col">55.06</td><td class="overall-col">70.26</td><td class="overall-col">64.45</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>53.56</td><td>55.26</td><td>54.03</td><td>69.98</td><td>32.73</td><td>61.11</td><td>67.46</td><td class="overall-sep overall-col">56.30</td><td class="overall-col">71.31</td><td class="overall-col">65.62</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>53.50</td><td>54.76</td><td>51.83</td><td>72.17</td><td><b>39.65</b></td><td>63.01</td><td>68.07</td><td class="overall-sep overall-col">57.57</td><td class="overall-col">72.53</td><td class="overall-col">66.58</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>51.25</td><td>54.23</td><td>52.21</td><td>70.49</td><td>33.73</td><td>62.19</td><td>65.88</td><td class="overall-sep overall-col">55.71</td><td class="overall-col">70.85</td><td class="overall-col">64.65</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>51.22</td><td>54.10</td><td>54.14</td><td>71.14</td><td><u>35.41</u></td><td>62.64</td><td>66.66</td><td class="overall-sep overall-col">56.47</td><td class="overall-col">71.52</td><td class="overall-col">64.73</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><b>54.49</b></td><td><u>57.77</u></td><td><u>56.66</u></td><td><b>73.76</b></td><td>33.19</td><td><b>64.92</b></td><td><u>69.79</u></td><td class="overall-sep overall-col"><u>58.65</u></td><td class="overall-col"><u>73.11</u></td><td class="overall-col"><u>67.65</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><u>54.24</u></td><td><b>60.45</b></td><td><b>58.86</b></td><td><u>73.75</u></td><td>34.60</td><td><u>64.57</u></td><td><b>70.66</b></td><td class="overall-sep overall-col"><b>59.59</b></td><td class="overall-col"><b>73.91</b></td><td class="overall-col"><b>68.52</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Table IV: MER -->
-            <div id="res-mer" class="tab-panel">
-                <div class="table-meta">
-                    <span class="tab-caption">Table IV: Quantitative Comparison on MER / Mars-Seg (9 classes, 1024×1024, 851 train / 213 val).</span>
-                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.82 / +2.10 mIoU vs. Co2S</span>
-                </div>
-                <div class="table-wrapper">
-                    <table class="results-table">
-                        <thead>
-                            <tr class="group-row">
-                                <th rowspan="2">Method</th>
-                                <th rowspan="2">Venue</th>
-                                <th colspan="3">1/8 Labeled (106)</th>
-                                <th colspan="3">1/4 Labeled (212)</th>
-                            </tr>
-                            <tr>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>49.20</td><td>62.06</td><td>62.62</td><td>50.71</td><td>64.15</td><td>63.19</td></tr>
-                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>54.52</td><td>66.89</td><td>66.88</td><td>57.10</td><td>70.67</td><td>68.80</td></tr>
-                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>50.37</td><td>63.82</td><td>63.50</td><td>55.52</td><td>68.34</td><td>69.34</td></tr>
-                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>53.99</td><td>66.45</td><td>64.87</td><td>56.63</td><td>69.08</td><td>69.45</td></tr>
-                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>56.38</td><td><u>68.69</u></td><td>68.45</td><td>57.87</td><td>70.96</td><td>69.58</td></tr>
-                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>53.25</td><td>65.29</td><td>65.65</td><td>55.19</td><td>68.10</td><td>71.02</td></tr>
-                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>48.22</td><td>60.91</td><td>62.78</td><td>50.01</td><td>64.09</td><td>62.05</td></tr>
-                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>54.87</td><td>67.79</td><td><u>70.74</u></td><td>58.84</td><td>70.90</td><td>72.61</td></tr>
-                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>56.81</u></td><td>68.32</td><td>69.64</td><td><u>59.09</u></td><td><u>71.29</u></td><td><u>72.73</u></td></tr>
-                            <tr class="highlight-row">
-                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
-                                <td>58.63</td><td>70.16</td><td>70.76</td><td>61.19</td><td>73.37</td><td>74.19</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div id="loveda-10" class="sub-tab-panel">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table II: Class-wise IoU and Overall Metrics on LoveDA — 10% Labeled (335) (7 classes, 1024×1024, 3,353 train / 838 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.26 mIoU vs. Co2S · #1 on 6/7 classes</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="7">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th>Background</th><th>Building</th><th>Road</th><th>Water</th><th>Barren</th><th>Forest</th><th>Agriculture</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>46.10</td><td>52.32</td><td>49.01</td><td>69.07</td><td>35.98</td><td>58.97</td><td>66.74</td><td class="overall-sep overall-col">54.03</td><td class="overall-col">69.49</td><td class="overall-col">62.90</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>55.63</td><td>57.32</td><td>57.40</td><td>72.65</td><td>39.96</td><td>63.45</td><td>69.45</td><td class="overall-sep overall-col">59.41</td><td class="overall-col">74.02</td><td class="overall-col">67.90</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>53.27</td><td>58.65</td><td>53.01</td><td>72.83</td><td>39.96</td><td>58.57</td><td>69.89</td><td class="overall-sep overall-col">58.03</td><td class="overall-col">72.90</td><td class="overall-col">67.22</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>53.37</td><td>58.79</td><td>55.89</td><td>70.38</td><td>40.66</td><td>61.70</td><td>66.41</td><td class="overall-sep overall-col">58.17</td><td class="overall-col">73.13</td><td class="overall-col">66.36</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>55.66</td><td><u>60.05</u></td><td>58.94</td><td>71.71</td><td>35.97</td><td>63.81</td><td>70.50</td><td class="overall-sep overall-col">59.52</td><td class="overall-col">73.97</td><td class="overall-col">68.72</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>51.02</td><td>56.46</td><td>55.33</td><td>72.44</td><td>38.78</td><td>62.72</td><td>69.16</td><td class="overall-sep overall-col">57.99</td><td class="overall-col">72.82</td><td class="overall-col">66.48</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>55.08</td><td>56.81</td><td>55.87</td><td>73.54</td><td>39.88</td><td>64.21</td><td>70.45</td><td class="overall-sep overall-col">59.42</td><td class="overall-col">73.98</td><td class="overall-col">68.40</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>55.17</td><td>56.16</td><td>55.63</td><td>72.60</td><td>41.70</td><td>63.08</td><td>70.67</td><td class="overall-sep overall-col">59.29</td><td class="overall-col">73.96</td><td class="overall-col">68.38</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>55.99</u></td><td>58.38</td><td><u>59.69</u></td><td><u>74.03</u></td><td><u>41.97</u></td><td><b>66.24</b></td><td><u>71.79</u></td><td class="overall-sep overall-col"><u>61.16</u></td><td class="overall-col"><u>75.39</u></td><td class="overall-col"><u>69.87</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><b>56.31</b></td><td><b>61.80</b></td><td><b>60.94</b></td><td><b>74.22</b></td><td><b>44.93</b></td><td><u>65.72</u></td><td><b>73.03</b></td><td class="overall-sep overall-col"><b>62.42</b></td><td class="overall-col"><b>76.44</b></td><td class="overall-col"><b>70.91</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <!-- Table V: GID-15 -->
-            <div id="res-gid" class="tab-panel">
-                <div class="table-meta">
-                    <span class="tab-caption">Table V: Quantitative Comparison on GID-15 (15 classes, 512×512, 2,736 train / 684 val).</span>
-                    <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.46 / +2.29 mIoU vs. Co2S</span>
+            <!-- Table III: Class-wise IoU and Overall Metrics on ISPRS Potsdam -->
+            <div id="res-potsdam" class="tab-panel" data-subtab-group>
+                <div class="sub-tab-buttons">
+                    <button class="sub-tab-btn active" data-subtab="potsdam-5">5% Labeled (246)</button>
+                    <button class="sub-tab-btn" data-subtab="potsdam-10">10% Labeled (492)</button>
                 </div>
-                <div class="table-wrapper">
-                    <table class="results-table">
-                        <thead>
-                            <tr class="group-row">
-                                <th rowspan="2">Method</th>
-                                <th rowspan="2">Venue</th>
-                                <th colspan="3">1/8 Labeled (342)</th>
-                                <th colspan="3">1/4 Labeled (684)</th>
-                            </tr>
-                            <tr>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                                <th>mIoU</th><th>mF1</th><th>Kappa</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Suponly</td><td class="venue-cell">--</td><td>60.78</td><td>71.99</td><td>82.23</td><td>67.65</td><td>78.42</td><td>85.43</td></tr>
-                            <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>61.46</td><td>72.08</td><td>82.58</td><td>70.46</td><td>80.69</td><td>87.56</td></tr>
-                            <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>64.51</td><td>74.27</td><td>84.79</td><td>72.97</td><td>83.40</td><td>87.77</td></tr>
-                            <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>69.52</td><td>79.19</td><td>87.51</td><td>75.00</td><td>84.05</td><td>89.86</td></tr>
-                            <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>70.91</td><td>79.04</td><td>88.94</td><td>73.12</td><td>82.57</td><td>89.08</td></tr>
-                            <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>72.70</td><td>82.59</td><td>88.45</td><td>76.79</td><td>85.88</td><td>89.86</td></tr>
-                            <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>68.01</td><td>78.04</td><td>86.20</td><td>74.86</td><td>84.44</td><td>88.96</td></tr>
-                            <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>74.50</td><td>84.05</td><td>89.26</td><td>77.46</td><td>86.38</td><td><u>90.34</u></td></tr>
-                            <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>75.37</u></td><td><u>84.35</u></td><td><u>89.60</u></td><td><u>77.69</u></td><td><u>86.64</u></td><td>90.29</td></tr>
-                            <tr class="highlight-row">
-                                <td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td>
-                                <td>76.83</td><td>86.13</td><td>89.86</td><td>79.98</td><td>88.21</td><td>91.27</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div id="potsdam-5" class="sub-tab-panel active">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table III: Class-wise IoU and Overall Metrics on ISPRS Potsdam — 5% Labeled (246) (6 classes, 512×512, 4,924 train / 548 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.31 mIoU vs. DWL · +0.38 vs. Co2S</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="6">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th title="Impervious surfaces">Imp. surf.</th><th>Building</th><th title="Low vegetation">Low veg.</th><th>Tree</th><th>Car</th><th title="Clutter / background">Clutter</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>77.26</td><td>84.23</td><td>66.45</td><td>68.81</td><td>81.41</td><td>28.81</td><td class="overall-sep overall-col">67.83</td><td class="overall-col">79.08</td><td class="overall-col">79.02</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>84.73</td><td>90.83</td><td>72.47</td><td>76.48</td><td>88.72</td><td>34.45</td><td class="overall-sep overall-col">74.61</td><td class="overall-col">83.82</td><td class="overall-col">85.12</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>84.65</td><td><b>91.46</b></td><td>71.49</td><td>75.80</td><td>86.54</td><td>33.02</td><td class="overall-sep overall-col">73.83</td><td class="overall-col">83.21</td><td class="overall-col">84.43</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>84.78</td><td>88.37</td><td>74.38</td><td>75.85</td><td>87.84</td><td>32.82</td><td class="overall-sep overall-col">74.01</td><td class="overall-col">83.35</td><td class="overall-col">84.84</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>83.66</td><td>90.60</td><td><u>74.80</u></td><td><b>77.72</b></td><td><u>90.38</u></td><td>32.13</td><td class="overall-sep overall-col">74.88</td><td class="overall-col">83.80</td><td class="overall-col">85.30</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>85.02</td><td>89.54</td><td>74.55</td><td><u>76.95</u></td><td>89.98</td><td>34.56</td><td class="overall-sep overall-col"><u>75.10</u></td><td class="overall-col">84.14</td><td class="overall-col">85.22</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>81.00</td><td>86.48</td><td>69.86</td><td>73.06</td><td>86.28</td><td>28.19</td><td class="overall-sep overall-col">70.81</td><td class="overall-col">80.93</td><td class="overall-col">82.17</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>84.92</td><td>88.73</td><td>73.27</td><td>76.80</td><td>89.73</td><td><u>34.67</u></td><td class="overall-sep overall-col">74.69</td><td class="overall-col">83.90</td><td class="overall-col">84.60</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>86.13</u></td><td>88.25</td><td><b>75.15</b></td><td>76.21</td><td>89.15</td><td><b>35.28</b></td><td class="overall-sep overall-col">75.03</td><td class="overall-col"><u>84.17</u></td><td class="overall-col"><u>85.35</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><b>86.54</b></td><td><u>91.01</u></td><td>74.12</td><td>76.90</td><td><b>90.45</b></td><td>33.45</td><td class="overall-sep overall-col"><b>75.41</b></td><td class="overall-col"><b>84.21</b></td><td class="overall-col"><b>85.85</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="potsdam-10" class="sub-tab-panel">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table III: Class-wise IoU and Overall Metrics on ISPRS Potsdam — 10% Labeled (492) (6 classes, 512×512, 4,924 train / 548 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +0.87 mIoU vs. DWL · +2.33 vs. Co2S · 91.89% Car</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="6">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th title="Impervious surfaces">Imp. surf.</th><th>Building</th><th title="Low vegetation">Low veg.</th><th>Tree</th><th>Car</th><th title="Clutter / background">Clutter</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>81.53</td><td>89.15</td><td>70.48</td><td>72.09</td><td>84.56</td><td>44.35</td><td class="overall-sep overall-col">73.69</td><td class="overall-col">83.94</td><td class="overall-col">83.16</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>86.88</td><td>93.19</td><td>76.09</td><td>77.01</td><td>90.62</td><td>50.99</td><td class="overall-sep overall-col">79.13</td><td class="overall-col">87.58</td><td class="overall-col">87.42</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>86.20</td><td>91.93</td><td>75.18</td><td>76.75</td><td>89.87</td><td>48.91</td><td class="overall-sep overall-col">78.14</td><td class="overall-col">86.90</td><td class="overall-col">86.67</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>86.23</td><td>92.70</td><td>75.86</td><td>77.29</td><td>88.73</td><td>48.96</td><td class="overall-sep overall-col">78.29</td><td class="overall-col">87.01</td><td class="overall-col">87.04</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>86.68</td><td><u>93.44</u></td><td>76.67</td><td>77.90</td><td><u>91.14</u></td><td>49.87</td><td class="overall-sep overall-col">79.28</td><td class="overall-col">87.63</td><td class="overall-col">87.63</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td><b>87.67</b></td><td><b>93.73</b></td><td><u>77.07</u></td><td><u>77.93</u></td><td>90.92</td><td><u>51.62</u></td><td class="overall-sep overall-col"><u>79.82</u></td><td class="overall-col"><u>88.03</u></td><td class="overall-col"><u>87.98</u></td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>83.50</td><td>90.33</td><td>75.30</td><td>75.85</td><td>87.65</td><td>42.82</td><td class="overall-sep overall-col">75.91</td><td class="overall-col">85.25</td><td class="overall-col">85.39</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>87.24</td><td>92.85</td><td>76.51</td><td>77.18</td><td>89.67</td><td>49.57</td><td class="overall-sep overall-col">78.84</td><td class="overall-col">87.36</td><td class="overall-col">87.41</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td>86.58</td><td>92.60</td><td>76.93</td><td>76.41</td><td>87.88</td><td>49.73</td><td class="overall-sep overall-col">78.36</td><td class="overall-col">87.09</td><td class="overall-col">87.28</td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><u>87.33</u></td><td>92.59</td><td><b>78.21</b></td><td><b>78.07</b></td><td><b>91.89</b></td><td><b>56.04</b></td><td class="overall-sep overall-col"><b>80.69</b></td><td class="overall-col"><b>88.74</b></td><td class="overall-col"><b>88.21</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table IV: Class-wise IoU and Overall Metrics on MER (Mars-Seg) -->
+            <div id="res-mer" class="tab-panel" data-subtab-group>
+                <div class="sub-tab-buttons">
+                    <button class="sub-tab-btn active" data-subtab="mer-1-8">1/8 Labeled (106)</button>
+                    <button class="sub-tab-btn" data-subtab="mer-1-4">1/4 Labeled (212)</button>
+                </div>
+                <div id="mer-1-8" class="sub-tab-panel active">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table IV: Class-wise IoU and Overall Metrics on MER (Mars-Seg) — 1/8 Labeled (106) (9 classes, 1024×1024, 851 train / 213 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.82 mIoU vs. Co2S · #1 on 5/9 classes</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table compact-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="9">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th title="Martian Soil">M. soil</th><th>Sands</th><th>Gravel</th><th>Bedrock</th><th>Rocks</th><th>Tracks</th><th>Shadows</th><th>Unknown</th><th title="Background">Bg.</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>2.56</td><td>50.31</td><td>68.65</td><td>59.57</td><td>35.05</td><td>41.70</td><td>29.63</td><td>67.05</td><td>88.29</td><td class="overall-sep overall-col">49.20</td><td class="overall-col">62.06</td><td class="overall-col">62.62</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>3.83</td><td>51.65</td><td>71.52</td><td>67.73</td><td>42.43</td><td>53.51</td><td>36.49</td><td>74.37</td><td>89.11</td><td class="overall-sep overall-col">54.52</td><td class="overall-col">66.89</td><td class="overall-col">66.88</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td><b>8.81</b></td><td>47.61</td><td>70.08</td><td>64.39</td><td>47.42</td><td>52.94</td><td>20.18</td><td>65.11</td><td>76.82</td><td class="overall-sep overall-col">50.37</td><td class="overall-col">63.82</td><td class="overall-col">63.50</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>3.41</td><td>51.10</td><td>69.93</td><td>65.74</td><td>39.52</td><td>55.78</td><td><u>37.43</u></td><td>77.31</td><td>85.67</td><td class="overall-sep overall-col">53.99</td><td class="overall-col">66.45</td><td class="overall-col">64.87</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td><u>5.66</u></td><td>54.12</td><td>72.49</td><td><u>69.49</u></td><td><u>48.15</u></td><td><u>58.98</u></td><td>36.13</td><td>74.53</td><td>87.82</td><td class="overall-sep overall-col">56.38</td><td class="overall-col"><u>68.69</u></td><td class="overall-col">68.45</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>1.22</td><td>50.63</td><td>72.72</td><td>67.93</td><td>38.65</td><td>57.95</td><td>32.05</td><td>65.01</td><td><u>93.08</u></td><td class="overall-sep overall-col">53.25</td><td class="overall-col">65.29</td><td class="overall-col">65.65</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>0.14</td><td>48.53</td><td>71.38</td><td>59.19</td><td>32.59</td><td>51.37</td><td>24.88</td><td>63.35</td><td>82.59</td><td class="overall-sep overall-col">48.22</td><td class="overall-col">60.91</td><td class="overall-col">62.78</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>2.98</td><td>54.30</td><td>72.28</td><td>67.36</td><td>44.59</td><td>52.37</td><td>36.09</td><td>76.28</td><td>87.61</td><td class="overall-sep overall-col">54.87</td><td class="overall-col">67.79</td><td class="overall-col"><u>70.74</u></td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td>3.08</td><td><b>56.56</b></td><td><u>72.85</u></td><td>67.77</td><td>36.98</td><td><b>66.39</b></td><td>36.56</td><td><b>79.74</b></td><td>91.38</td><td class="overall-sep overall-col"><u>56.81</u></td><td class="overall-col">68.32</td><td class="overall-col">69.64</td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td>4.29</td><td><u>55.51</u></td><td><b>74.79</b></td><td><b>70.58</b></td><td><b>48.75</b></td><td>58.73</td><td><b>41.41</b></td><td><u>77.74</u></td><td><b>95.88</b></td><td class="overall-sep overall-col"><b>58.63</b></td><td class="overall-col"><b>70.16</b></td><td class="overall-col"><b>70.76</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="mer-1-4" class="sub-tab-panel">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table IV: Class-wise IoU and Overall Metrics on MER (Mars-Seg) — 1/4 Labeled (212) (9 classes, 1024×1024, 851 train / 213 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +2.10 mIoU vs. Co2S · #1 on 7/9 classes</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table compact-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="9">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th title="Martian Soil">M. soil</th><th>Sands</th><th>Gravel</th><th>Bedrock</th><th>Rocks</th><th>Tracks</th><th>Shadows</th><th>Unknown</th><th title="Background">Bg.</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>8.94</td><td>52.28</td><td>69.33</td><td>57.78</td><td>34.55</td><td>45.48</td><td>31.63</td><td>70.77</td><td>85.67</td><td class="overall-sep overall-col">50.71</td><td class="overall-col">64.15</td><td class="overall-col">63.19</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td><b>24.53</b></td><td>55.83</td><td>73.04</td><td>64.38</td><td>40.61</td><td>55.94</td><td>36.64</td><td>73.07</td><td>89.87</td><td class="overall-sep overall-col">57.10</td><td class="overall-col">70.67</td><td class="overall-col">68.80</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>15.30</td><td>58.12</td><td>73.92</td><td>66.09</td><td>38.23</td><td>61.01</td><td>26.00</td><td>73.49</td><td>87.88</td><td class="overall-sep overall-col">55.52</td><td class="overall-col">68.34</td><td class="overall-col">69.34</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>11.42</td><td>57.23</td><td>73.48</td><td>67.72</td><td>40.15</td><td>56.18</td><td>33.32</td><td><b>80.39</b></td><td>89.80</td><td class="overall-sep overall-col">56.63</td><td class="overall-col">69.08</td><td class="overall-col">69.45</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>20.85</td><td>54.15</td><td>73.79</td><td>69.70</td><td><u>41.59</u></td><td>59.53</td><td>35.93</td><td>74.37</td><td>90.90</td><td class="overall-sep overall-col">57.87</td><td class="overall-col">70.96</td><td class="overall-col">69.58</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td><u>21.18</u></td><td>57.38</td><td>75.98</td><td>69.35</td><td>36.47</td><td>59.07</td><td>20.92</td><td>66.14</td><td>90.22</td><td class="overall-sep overall-col">55.19</td><td class="overall-col">68.10</td><td class="overall-col">71.02</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>16.59</td><td>49.61</td><td>66.78</td><td>59.91</td><td>35.31</td><td>49.82</td><td>23.57</td><td>68.45</td><td>80.00</td><td class="overall-sep overall-col">50.01</td><td class="overall-col">64.09</td><td class="overall-col">62.05</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>12.09</td><td>62.42</td><td><u>76.11</u></td><td><u>69.85</u></td><td>35.13</td><td><u>64.94</u></td><td>40.81</td><td>75.98</td><td><u>92.21</u></td><td class="overall-sep overall-col">58.84</td><td class="overall-col">70.90</td><td class="overall-col">72.61</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td>13.15</td><td><u>63.52</u></td><td>75.88</td><td>69.28</td><td>37.06</td><td>63.17</td><td><u>41.21</u></td><td><u>77.13</u></td><td>91.44</td><td class="overall-sep overall-col"><u>59.09</u></td><td class="overall-col"><u>71.29</u></td><td class="overall-col"><u>72.73</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td>17.07</td><td><b>64.24</b></td><td><b>76.73</b></td><td><b>70.57</b></td><td><b>42.94</b></td><td><b>68.09</b></td><td><b>43.87</b></td><td>72.02</td><td><b>95.21</b></td><td class="overall-sep overall-col"><b>61.19</b></td><td class="overall-col"><b>73.37</b></td><td class="overall-col"><b>74.19</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table V: Class-wise IoU and Overall Metrics on GID-15 -->
+            <div id="res-gid" class="tab-panel" data-subtab-group>
+                <div class="sub-tab-buttons">
+                    <button class="sub-tab-btn active" data-subtab="gid-1-8">1/8 Labeled (342)</button>
+                    <button class="sub-tab-btn" data-subtab="gid-1-4">1/4 Labeled (684)</button>
+                </div>
+                <div id="gid-1-8" class="sub-tab-panel active">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table V: Class-wise IoU and Overall Metrics on GID-15 — 1/8 Labeled (342) (15 classes, 512×512, 2,736 train / 684 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +1.46 mIoU vs. Co2S · #1 on 12/15 classes</span>
+                    </div>
+                    <div style="text-align:right;margin-bottom:6px;"><span class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Scroll horizontally on smaller screens · Method column stays pinned</span></div>
+                    <div class="table-wrapper">
+                        <table class="results-table gid-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="15">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th title="Industrial Land">IL</th><th title="Urban Residential">UR</th><th title="Rural Residential">RR</th><th title="Traffic Land">TL</th><th title="Paddy Field">PF</th><th title="Irrigated Land">IrL</th><th title="Dry Cropland">DC</th><th title="Garden Plot">GP</th><th title="Arbor Woodland">AW</th><th title="Shrub Land">SL</th><th title="Natural Grassland">NG</th><th title="Artificial Grassland">AG</th><th title="River">Riv.</th><th title="Lake">Lak.</th><th title="Pond">Pon.</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>66.02</td><td>75.70</td><td>62.57</td><td>60.32</td><td>71.37</td><td>82.62</td><td>54.81</td><td>7.97</td><td>92.83</td><td>5.88</td><td>73.94</td><td>43.80</td><td>78.91</td><td>72.10</td><td>62.94</td><td class="overall-sep overall-col">60.78</td><td class="overall-col">71.99</td><td class="overall-col">82.23</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>65.84</td><td>74.49</td><td>59.94</td><td>62.36</td><td>71.89</td><td>83.28</td><td>51.32</td><td>14.22</td><td>94.96</td><td>0.19</td><td>83.62</td><td>36.51</td><td>79.42</td><td>81.71</td><td>62.10</td><td class="overall-sep overall-col">61.46</td><td class="overall-col">72.08</td><td class="overall-col">82.58</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>70.30</td><td>76.63</td><td>64.71</td><td>65.58</td><td>73.43</td><td>85.65</td><td>55.93</td><td>12.88</td><td>94.77</td><td>0.01</td><td>90.61</td><td>47.27</td><td><u>89.43</u></td><td>78.24</td><td>62.18</td><td class="overall-sep overall-col">64.51</td><td class="overall-col">74.27</td><td class="overall-col">84.79</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>72.48</td><td>79.52</td><td>70.46</td><td>70.40</td><td>80.28</td><td>88.16</td><td>58.72</td><td>19.75</td><td>97.21</td><td>13.97</td><td>90.21</td><td>60.30</td><td>87.08</td><td><u>84.14</u></td><td>70.17</td><td class="overall-sep overall-col">69.52</td><td class="overall-col">79.19</td><td class="overall-col">87.51</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td><u>75.05</u></td><td><u>80.96</u></td><td>71.56</td><td>73.19</td><td>79.14</td><td>89.73</td><td>72.03</td><td>18.28</td><td>97.66</td><td>0.41</td><td><u>94.69</u></td><td><u>64.40</u></td><td><b>93.16</b></td><td>84.01</td><td>69.33</td><td class="overall-sep overall-col">70.91</td><td class="overall-col">79.04</td><td class="overall-col">88.94</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>70.45</td><td>79.18</td><td>70.68</td><td>72.05</td><td>81.18</td><td>90.43</td><td>73.75</td><td>26.84</td><td>96.74</td><td>38.28</td><td>90.76</td><td>54.73</td><td>85.48</td><td>84.13</td><td><u>75.79</u></td><td class="overall-sep overall-col">72.70</td><td class="overall-col">82.59</td><td class="overall-col">88.45</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>65.21</td><td>74.73</td><td>68.45</td><td>64.73</td><td>77.25</td><td>88.96</td><td>66.31</td><td><u>34.60</u></td><td>96.11</td><td>2.79</td><td>89.22</td><td>60.82</td><td>84.29</td><td>80.06</td><td>66.66</td><td class="overall-sep overall-col">68.01</td><td class="overall-col">78.04</td><td class="overall-col">86.20</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>71.58</td><td>79.89</td><td><u>71.74</u></td><td>73.45</td><td>83.04</td><td><u>91.41</u></td><td><u>77.79</u></td><td>33.18</td><td>98.23</td><td>39.54</td><td>92.68</td><td>61.46</td><td>85.66</td><td>83.78</td><td>74.09</td><td class="overall-sep overall-col">74.50</td><td class="overall-col">84.05</td><td class="overall-col">89.26</td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td>74.64</td><td>80.01</td><td>70.75</td><td><u>74.33</u></td><td><u>84.50</u></td><td>91.21</td><td>74.58</td><td>22.11</td><td><u>98.25</u></td><td><u>45.80</u></td><td>94.33</td><td><b>72.50</b></td><td>83.89</td><td><b>88.27</b></td><td>75.41</td><td class="overall-sep overall-col"><u>75.37</u></td><td class="overall-col"><u>84.35</u></td><td class="overall-col"><u>89.60</u></td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><b>75.14</b></td><td><b>81.11</b></td><td><b>72.97</b></td><td><b>80.18</b></td><td><b>87.08</b></td><td><b>93.09</b></td><td><b>81.48</b></td><td><b>44.22</b></td><td><b>99.08</b></td><td><b>69.07</b></td><td><b>95.05</b></td><td>58.59</td><td>76.27</td><td>61.10</td><td><b>78.02</b></td><td class="overall-sep overall-col"><b>76.83</b></td><td class="overall-col"><b>86.13</b></td><td class="overall-col"><b>89.86</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="abbr-legend"><strong>Class Abbreviations (hover headers for full names):</strong> IL: Industrial Land · UR: Urban Residential · RR: Rural Residential · TL: Traffic Land · PF: Paddy Field · IrL: Irrigated Land · DC: Dry Cropland · GP: Garden Plot · AW: Arbor Woodland · SL: Shrub Land · NG: Natural Grassland · AG: Artificial Grassland · Riv.: River · Lak.: Lake · Pon.: Pond.</div>
+                </div>
+                <div id="gid-1-4" class="sub-tab-panel">
+                    <div class="table-meta">
+                        <span class="tab-caption">Table V: Class-wise IoU and Overall Metrics on GID-15 — 1/4 Labeled (684) (15 classes, 512×512, 2,736 train / 684 val).</span>
+                        <span class="gain-badge"><i class="fas fa-arrow-trend-up"></i> +2.29 mIoU vs. Co2S · #1 on 10/15 classes</span>
+                    </div>
+                    <div style="text-align:right;margin-bottom:6px;"><span class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Scroll horizontally on smaller screens · Method column stays pinned</span></div>
+                    <div class="table-wrapper">
+                        <table class="results-table gid-table">
+                            <thead>
+                                <tr class="group-row">
+                                    <th rowspan="2">Method</th>
+                                    <th rowspan="2">Venue</th>
+                                    <th colspan="15">Class-wise IoU (%)</th>
+                                    <th colspan="3" class="overall-sep">Overall Metrics (%)</th>
+                                </tr>
+                                <tr>
+                                    <th title="Industrial Land">IL</th><th title="Urban Residential">UR</th><th title="Rural Residential">RR</th><th title="Traffic Land">TL</th><th title="Paddy Field">PF</th><th title="Irrigated Land">IrL</th><th title="Dry Cropland">DC</th><th title="Garden Plot">GP</th><th title="Arbor Woodland">AW</th><th title="Shrub Land">SL</th><th title="Natural Grassland">NG</th><th title="Artificial Grassland">AG</th><th title="River">Riv.</th><th title="Lake">Lak.</th><th title="Pond">Pon.</th>
+                                    <th class="overall-sep">mIoU</th><th>mF1</th><th>Kappa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Suponly</td><td class="venue-cell">--</td><td>68.98</td><td>77.76</td><td>66.87</td><td>66.43</td><td>76.27</td><td>86.36</td><td>64.22</td><td>20.40</td><td>93.84</td><td>19.76</td><td>82.25</td><td>62.34</td><td>85.85</td><td>78.42</td><td>64.96</td><td class="overall-sep overall-col">67.65</td><td class="overall-col">78.42</td><td class="overall-col">85.43</td></tr>
+                                <tr><td>FixMatch</td><td class="venue-cell">NeurIPS'20</td><td>72.26</td><td>79.46</td><td>66.04</td><td>71.23</td><td>80.87</td><td>88.74</td><td>71.50</td><td>34.40</td><td>97.26</td><td>20.81</td><td>85.91</td><td>50.54</td><td>89.98</td><td>80.20</td><td>67.75</td><td class="overall-sep overall-col">70.46</td><td class="overall-col">80.69</td><td class="overall-col">87.56</td></tr>
+                                <tr><td>U2PL</td><td class="venue-cell">CVPR'22</td><td>74.15</td><td>80.06</td><td>66.17</td><td>76.09</td><td>81.81</td><td>89.54</td><td>70.52</td><td>31.64</td><td>93.87</td><td>56.51</td><td>86.96</td><td>60.59</td><td>79.39</td><td>75.35</td><td>71.88</td><td class="overall-sep overall-col">72.97</td><td class="overall-col">83.40</td><td class="overall-col">87.77</td></tr>
+                                <tr><td>WSCL</td><td class="venue-cell">TGRS'23</td><td>74.49</td><td><u>81.27</u></td><td>72.07</td><td>76.17</td><td>82.62</td><td>91.33</td><td>80.37</td><td>39.56</td><td>98.42</td><td>24.20</td><td>91.74</td><td><u>66.43</u></td><td>90.62</td><td>83.38</td><td>72.38</td><td class="overall-sep overall-col">75.00</td><td class="overall-col">84.05</td><td class="overall-col">89.86</td></tr>
+                                <tr><td>UniMatch</td><td class="venue-cell">CVPR'23</td><td>70.47</td><td>79.23</td><td>72.28</td><td>74.41</td><td>82.93</td><td>90.64</td><td>77.27</td><td>40.17</td><td>98.36</td><td>21.51</td><td>89.84</td><td>50.53</td><td><u>92.54</u></td><td>83.78</td><td>72.83</td><td class="overall-sep overall-col">73.12</td><td class="overall-col">82.57</td><td class="overall-col">89.08</td></tr>
+                                <tr><td>DWL</td><td class="venue-cell">ISPRS JPRS'24</td><td>74.96</td><td>80.29</td><td>70.66</td><td><u>79.37</u></td><td><u>85.21</u></td><td>91.40</td><td>77.68</td><td>40.35</td><td>98.69</td><td><u>64.13</u></td><td>93.07</td><td>47.59</td><td>91.71</td><td>82.53</td><td>74.27</td><td class="overall-sep overall-col">76.79</td><td class="overall-col">85.88</td><td class="overall-col">89.86</td></tr>
+                                <tr><td>MUCA</td><td class="venue-cell">TGRS'25</td><td>69.31</td><td>76.46</td><td>71.84</td><td>73.73</td><td>81.70</td><td>91.07</td><td>78.13</td><td>42.04</td><td>97.80</td><td>40.10</td><td>91.35</td><td>54.83</td><td><b>92.70</b></td><td><u>86.29</u></td><td>75.53</td><td class="overall-sep overall-col">74.86</td><td class="overall-col">84.44</td><td class="overall-col">88.96</td></tr>
+                                <tr><td>U-MCL</td><td class="venue-cell">TMM'25</td><td>73.90</td><td>80.13</td><td><u>73.16</u></td><td>78.98</td><td>84.38</td><td><u>92.36</u></td><td><b>82.33</b></td><td>41.26</td><td><b>99.00</b></td><td>52.05</td><td>93.36</td><td>61.40</td><td>90.84</td><td>83.27</td><td>75.40</td><td class="overall-sep overall-col">77.46</td><td class="overall-col">86.38</td><td class="overall-col"><u>90.34</u></td></tr>
+                                <tr><td>Co2S</td><td class="venue-cell">TGRS'26</td><td><u>75.78</u></td><td>80.35</td><td>71.52</td><td>75.98</td><td>84.45</td><td>91.94</td><td>81.24</td><td><b>47.22</b></td><td>98.56</td><td>50.72</td><td><u>94.20</u></td><td>62.07</td><td>88.27</td><td><b>87.13</b></td><td><u>75.96</u></td><td class="overall-sep overall-col"><u>77.69</u></td><td class="overall-col"><u>86.64</u></td><td class="overall-col">90.29</td></tr>
+                                <tr class="highlight-row"><td>FreqDA-MoE (Ours)</td><td class="venue-cell" style="color:#1d4ed8;font-weight:700;">Ours</td><td><b>75.96</b></td><td><b>81.55</b></td><td><b>73.63</b></td><td><b>80.09</b></td><td><b>87.50</b></td><td><b>93.53</b></td><td><u>82.25</u></td><td><u>42.46</u></td><td><u>98.84</u></td><td><b>67.68</b></td><td><b>94.45</b></td><td><b>71.50</b></td><td>86.64</td><td>85.47</td><td><b>78.15</b></td><td class="overall-sep overall-col"><b>79.98</b></td><td class="overall-col"><b>88.21</b></td><td class="overall-col"><b>91.27</b></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="abbr-legend"><strong>Class Abbreviations (hover headers for full names):</strong> IL: Industrial Land · UR: Urban Residential · RR: Rural Residential · TL: Traffic Land · PF: Paddy Field · IrL: Irrigated Land · DC: Dry Cropland · GP: Garden Plot · AW: Arbor Woodland · SL: Shrub Land · NG: Natural Grassland · AG: Artificial Grassland · Riv.: River · Lak.: Lake · Pon.: Pond.</div>
                 </div>
             </div>
 
@@ -527,7 +716,7 @@
                             <tr><td>U-MCL</td><td>59.46</td><td>0.00</td><td>59.46</td><td>191.27</td><td><u>32.55</u></td><td><u>30.72</u></td></tr>
                             <tr><td>Co2S</td><td>30.57</td><td>57.85</td><td>88.41</td><td>246.07</td><td>65.29</td><td>15.32</td></tr>
                             <tr class="highlight-row">
-                                <td>FreqDA-MoE (Ours)</td><td>4.44</td><td>89.67</td><td>94.11</td><td>206.95</td><td>64.99</td><td>15.39</td>
+                                <td>FreqDA-MoE (Ours)</td><td><b>4.44</b></td><td>89.67</td><td>94.11</td><td>206.95</td><td>64.99</td><td>15.39</td>
                             </tr>
                         </tbody>
                     </table>
@@ -539,7 +728,7 @@
 
 <!-- ===================== IN-DEPTH DIAGNOSTICS & ABLATION ===================== -->
 <section class="section-band" id="analysis">
-    <div class="container">
+    <div class="container container-wide">
         <div class="section-header">
             <span class="section-kicker">Mechanistic Evidence &amp; Controlled Ablations</span>
             <h2>In-Depth Analysis &amp; Diagnostics</h2>
@@ -559,23 +748,31 @@
             <!-- Tab 1: Module Ablations -->
             <div id="ana-abl" class="tab-panel active">
                 <div class="table-meta">
-                    <span class="tab-caption">Table VI: Mode B Independently Retrained Module Ablation on WHDLD (10% Labels, %).</span>
+                    <span class="tab-caption">Table VI: Mode B Independently Retrained Module Ablation on WHDLD (10% Labels, Class-wise IoU &amp; Overall Metrics, %).</span>
                 </div>
                 <div class="table-wrapper" style="margin-bottom:24px;">
                     <table class="results-table">
                         <thead>
-                            <tr><th>Variant (Mode B)</th><th>mIoU (%)</th><th>ΔmIoU (pp)</th><th>mF1 (%)</th><th>Kappa (%)</th></tr>
+                            <tr class="group-row">
+                                <th rowspan="2">Variant (Mode B)</th>
+                                <th colspan="6">Class-wise IoU (%)</th>
+                                <th colspan="4" class="overall-sep">Overall Metrics (%)</th>
+                            </tr>
+                            <tr>
+                                <th>Building</th><th>Road</th><th>Pavement</th><th>Vegetation</th><th>Bare soil</th><th>Water</th>
+                                <th class="overall-sep">mIoU</th><th>ΔmIoU</th><th>mF1</th><th>Kappa</th>
+                            </tr>
                         </thead>
                         <tbody>
-                            <tr class="subhead-row"><td colspan="5">(a) Spectral supervision components</td></tr>
-                            <tr><td>w/o APD (λ<sub>apd</sub> = 0)</td><td>62.29</td><td class="delta-neg">−0.85</td><td>75.10</td><td>77.14</td></tr>
-                            <tr><td>w/o PAP (confidence only)</td><td>62.65</td><td class="delta-neg">−0.49</td><td><u>75.42</u></td><td>77.44</td></tr>
-                            <tr><td>w/o Amp bank (unlabeled batch ref.)</td><td><u>62.69</u></td><td class="delta-neg">−0.45</td><td><u>75.42</u></td><td>77.53</td></tr>
-                            <tr class="subhead-row"><td colspan="5">(b) Scale-band decoder components</td></tr>
-                            <tr><td>w/o SB-MoE (bypassed)</td><td>61.42</td><td class="delta-neg">−1.72</td><td>74.45</td><td>76.07</td></tr>
-                            <tr><td>Uniform MoE (fixed 1/3 routing)</td><td>62.63</td><td class="delta-neg">−0.52</td><td>75.39</td><td>77.47</td></tr>
-                            <tr><td>w/o Band token</td><td>62.60</td><td class="delta-neg">−0.54</td><td>75.33</td><td><u>77.54</u></td></tr>
-                            <tr class="highlight-row"><td>Full (FreqDA-MoE)</td><td>63.14</td><td>--</td><td>75.82</td><td>77.84</td></tr>
+                            <tr class="subhead-row"><td colspan="11">(a) Spectral supervision components</td></tr>
+                            <tr><td>w/o APD</td><td>58.59</td><td>57.47</td><td>42.97</td><td>79.87</td><td>40.70</td><td>94.11</td><td class="overall-sep overall-col">62.29</td><td class="overall-col delta-neg">−0.85</td><td class="overall-col">75.10</td><td class="overall-col">77.14</td></tr>
+                            <tr><td>w/o PAP</td><td>59.16</td><td>58.21</td><td>43.09</td><td>79.90</td><td><b>41.38</b></td><td>94.15</td><td class="overall-sep overall-col">62.65</td><td class="overall-col delta-neg">−0.49</td><td class="overall-col"><u>75.42</u></td><td class="overall-col">77.44</td></tr>
+                            <tr><td>w/o Amp bank</td><td><u>59.43</u></td><td><u>58.23</u></td><td>42.64</td><td>80.19</td><td><u>41.36</u></td><td><u>94.28</u></td><td class="overall-sep overall-col"><u>62.69</u></td><td class="overall-col delta-neg">−0.45</td><td class="overall-col"><u>75.42</u></td><td class="overall-col">77.53</td></tr>
+                            <tr class="subhead-row"><td colspan="11">(b) Scale-band decoder components</td></tr>
+                            <tr><td>w/o SB-MoE</td><td>57.25</td><td>56.90</td><td>41.15</td><td>78.76</td><td>41.34</td><td>93.16</td><td class="overall-sep overall-col">61.42</td><td class="overall-col delta-neg">−1.72</td><td class="overall-col">74.45</td><td class="overall-col">76.07</td></tr>
+                            <tr><td>Uniform MoE</td><td>58.72</td><td>58.00</td><td>43.21</td><td>80.11</td><td><u>41.36</u></td><td><b>94.37</b></td><td class="overall-sep overall-col">62.63</td><td class="overall-col delta-neg">−0.52</td><td class="overall-col">75.39</td><td class="overall-col">77.47</td></tr>
+                            <tr><td>w/o Band token</td><td><u>59.43</u></td><td>58.20</td><td><u>43.41</u></td><td><u>80.22</u></td><td>40.14</td><td>94.21</td><td class="overall-sep overall-col">62.60</td><td class="overall-col delta-neg">−0.54</td><td class="overall-col">75.33</td><td class="overall-col"><u>77.54</u></td></tr>
+                            <tr class="highlight-row"><td>Full (FreqDA-MoE)</td><td><b>59.97</b></td><td><b>58.83</b></td><td><b>44.09</b></td><td><b>80.28</b></td><td>41.32</td><td><b>94.37</b></td><td class="overall-sep overall-col"><b>63.14</b></td><td class="overall-col">--</td><td class="overall-col"><b>75.82</b></td><td class="overall-col"><b>77.84</b></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -594,7 +791,7 @@
                                     <tr><td>Same-kernel MoE</td><td>✓</td><td>5, 5, 5</td><td>Learned</td><td><u>62.86</u></td><td class="delta-neg">−0.28</td></tr>
                                     <tr><td>Reversed-band MoE</td><td>✓</td><td>3, 5, 7</td><td>Learned</td><td>62.44</td><td class="delta-neg">−0.70</td></tr>
                                     <tr><td>Uniform MoE</td><td>✓</td><td>7, 5, 3</td><td>Uniform</td><td>62.63</td><td class="delta-neg">−0.52</td></tr>
-                                    <tr class="highlight-row"><td>Full SB-MoE</td><td>✓</td><td>7, 5, 3</td><td>Learned</td><td>63.14</td><td>--</td></tr>
+                                    <tr class="highlight-row"><td>Full SB-MoE</td><td>✓</td><td><b>7, 5, 3</b></td><td><b>Learned</b></td><td><b>63.14</b></td><td>--</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -610,7 +807,7 @@
                                     <tr><td>w/o Band Token</td><td>×</td><td>×</td><td>62.60</td><td>--</td></tr>
                                     <tr><td>Band Token Only</td><td>✓</td><td>×</td><td>62.66</td><td class="delta-pos">+0.06</td></tr>
                                     <tr><td>+ Uniform Agg.</td><td>✓</td><td>Uniform</td><td><u>62.79</u></td><td class="delta-pos">+0.19</td></tr>
-                                    <tr class="highlight-row"><td>Full (FreqDA-MoE)</td><td>✓</td><td>Learned</td><td>63.14</td><td class="delta-pos">+0.54</td></tr>
+                                    <tr class="highlight-row"><td>Full (FreqDA-MoE)</td><td>✓</td><td><b>Learned</b></td><td><b>63.14</b></td><td class="delta-pos"><b>+0.54</b></td></tr>
                                 </tbody>
                             </table>
                         </div>
