@@ -394,10 +394,23 @@ h1.paper-title .brand-gradient {
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 
+.chart-body.radar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(210px, 0.75fr);
+    align-items: center;
+    gap: 16px;
+}
+
+.chart-body.scatter-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
 .chart-stage {
     position: relative;
     width: 100%;
-    min-height: 430px;
+    min-height: 410px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -414,29 +427,92 @@ h1.paper-title .brand-gradient {
     color: var(--ink-secondary);
 }
 
+.chart-body.radar-layout .chart-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 0;
+    padding: 8px 6px 8px 12px;
+    border-left: 1px solid #eef2f6;
+}
+
 .legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 9px;
     cursor: pointer;
-    padding: 3px 8px;
-    border-radius: 6px;
-    transition: background 0.15s;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: background 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+    width: 100%;
+}
+
+.legend-item.ours-legend {
+    font-weight: 750;
+    color: #1e1b4b;
+    background: #eef2ff;
 }
 
 .legend-item:hover {
     background: #f1f5f9;
+    transform: translateX(2px);
+}
+
+.legend-item.ours-legend:hover {
+    background: #e0e7ff;
 }
 
 .legend-item.muted {
-    opacity: 0.35;
+    opacity: 0.34;
+    text-decoration: line-through;
 }
 
 .legend-swatch {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
+    width: 24px;
+    height: 11px;
+    border-radius: 4px;
     display: inline-block;
+    flex-shrink: 0;
+}
+
+.chart-footnote {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+}
+
+.radar-series-group {
+    transition: opacity 0.18s ease;
+}
+
+.radar-series-group.dimmed {
+    opacity: 0.14;
+}
+
+.radar-series-group.focused polygon {
+    stroke-width: 3.4px;
+}
+
+@media (max-width: 780px) {
+    .chart-body.radar-layout {
+        grid-template-columns: 1fr;
+    }
+    .chart-body.radar-layout .chart-legend {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-left: none;
+        border-top: 1px solid #eef2f6;
+        padding: 12px 0 0;
+    }
+    .chart-body.radar-layout .legend-item {
+        width: auto;
+    }
 }
 
 .chart-tooltip {
