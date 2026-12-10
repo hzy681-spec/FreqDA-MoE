@@ -329,7 +329,7 @@ If you find this code or our models useful in your research, please consider cit
 ```bibtex
 @article{he2026freqdamoe,
   author={He, Zhangyu and Sun, Rui and Chen, Yujia and Wang, Bingzhou and Li, Aibing and Zhang, Tianzhu},
-  journal={IEEE Transactions on Multimedia},
+  journal={},
   title={FreqDA-MoE: Frequency-Decoupled Adaptation With Scale-Band Experts for Semi-Supervised Remote Sensing Segmentation},
   year={2026}
 }
